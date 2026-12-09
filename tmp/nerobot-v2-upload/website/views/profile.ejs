@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Profile - Nero Bot</title>
+    <link rel="icon" type="image/png" href="/img/nero.png">
+    <link rel="stylesheet" href="/css/style.css?v=<%= Date.now() %>">
+    <script src="/js/theme.js"></script>
+    <script src="/js/i18n.js?v=<%= Date.now() %>"></script>
+    <style>
+
+        .profile-clean-container {
+            padding: 28px 36px 60px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+        }
+
+        .profile-clean-card {
+            background: #ffffff;
+            border: 1px solid #eef0f3;
+            border-radius: 14px;
+            padding: 28px 36px;
+            margin-bottom: 24px;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: none !important;
+            transition: none !important;
+        }
+
+        [data-theme="dark"] .profile-clean-card,
+        body.dark-mode .profile-clean-card {
+            background: var(--surface, #2A2F38);
+            border-color: var(--border, rgba(255, 255, 255, 0.08));
+        }
+
+        .profile-card-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 22px;
+        }
+
+        .title-accent-bar {
+            width: 3px;
+            height: 18px;
+            background: #1e293b;
+            border-radius: 2px;
+            display: inline-block;
+        }
+
+        [data-theme="dark"] .title-accent-bar,
+        body.dark-mode .title-accent-bar {
+            background: var(--text, #f8fafc);
+        }
+
+        .profile-card-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+            letter-spacing: -0.2px;
+        }
+
+        [data-theme="dark"] .profile-card-title,
+        body.dark-mode .profile-card-title {
+            color: var(--text, #f8fafc);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 26px 28px;
+        }
+
+        @media (max-width: 960px) {
+            .detail-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 520px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-item-label {
+            font-size: 13px;
+            color: #8c9ba5;
+            font-weight: 500;
+            margin-bottom: 6px;
+            user-select: none;
+        }
+
+        [data-theme="dark"] .detail-item-label,
+        body.dark-mode .detail-item-label {
+            color: var(--text-muted, #94a3b8);
+        }
+
+        .detail-item-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e293b;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+
+        [data-theme="dark"] .detail-item-value,
+        body.dark-mode .detail-item-value {
+            color: var(--text, #f8fafc);
+        }
+
+        .copy-icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #8c9ba5;
+            padding: 2px 4px;
+            display: inline-flex;
+            align-items: center;
+            transition: color 0.15s ease;
+        }
+
+        .copy-icon-btn:hover {
+            color: #1e293b;
+        }
+
+        [data-theme="dark"] .copy-icon-btn,
+        body.dark-mode .copy-icon-btn {
+            color: var(--text-muted, #94a3b8);
+        }
+
+        [data-theme="dark"] .copy-icon-btn:hover,
+        body.dark-mode .copy-icon-btn:hover {
+            color: var(--text, #f8fafc);
+        }
+
+        .form-row-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 820px) {
+            .form-row-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+
+        .clean-form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .clean-form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 7px;
+            user-select: none;
+        }
+
+        [data-theme="dark"] .clean-form-label,
+        body.dark-mode .clean-form-label {
+            color: var(--text, #f8fafc);
+        }
+
+        .clean-input-box {
+            width: 100%;
+            height: 44px;
+            padding: 0 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1e293b;
+            outline: none;
+            box-sizing: border-box;
+            box-shadow: none !important;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .clean-input-box:focus {
+            border-color: #94a3b8;
+        }
+
+        [data-theme="dark"] .clean-input-box,
+        body.dark-mode .clean-input-box {
+            background: var(--bg-subtle, #1c2128);
+            border-color: rgba(255, 255, 255, 0.12);
+            color: var(--text, #f8fafc);
+        }
+
+        [data-theme="dark"] .clean-input-box:focus,
+        body.dark-mode .clean-input-box:focus {
+            border-color: rgba(255, 255, 255, 0.28);
+        }
+
+        .clean-input-box:disabled {
+            background: var(--bg-subtle, #f8fafc);
+            cursor: not-allowed;
+            color: #94a3b8;
+        }
+
+        [data-theme="dark"] .clean-input-box:disabled,
+        body.dark-mode .clean-input-box:disabled {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted, #94a3b8);
+        }
+
+        .phone-group-wrapper,
+        .api-input-container {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            height: 44px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            box-sizing: border-box;
+            overflow: hidden;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .phone-group-wrapper:focus-within,
+        .api-input-container:focus-within {
+            border-color: #94a3b8;
+        }
+
+        [data-theme="dark"] .phone-group-wrapper,
+        [data-theme="dark"] .api-input-container,
+        body.dark-mode .phone-group-wrapper,
+        body.dark-mode .api-input-container {
+            background: var(--bg-subtle, #1c2128);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        [data-theme="dark"] .phone-group-wrapper:focus-within,
+        [data-theme="dark"] .api-input-container:focus-within,
+        body.dark-mode .phone-group-wrapper:focus-within,
+        body.dark-mode .api-input-container:focus-within {
+            border-color: rgba(255, 255, 255, 0.28);
+        }
+
+        .phone-flag-box {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0 12px;
+            background: transparent;
+            border-right: 1px solid #eef0f3;
+            font-size: 13px;
+            color: #64748b;
+            height: 100%;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        [data-theme="dark"] .phone-flag-box,
+        body.dark-mode .phone-flag-box {
+            border-right-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted, #94a3b8);
+        }
+
+        .phone-input-field,
+        .api-field-text {
+            flex: 1;
+            height: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 0 12px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #1e293b;
+            box-sizing: border-box;
+        }
+
+        [data-theme="dark"] .phone-input-field,
+        [data-theme="dark"] .api-field-text,
+        body.dark-mode .phone-input-field,
+        body.dark-mode .api-field-text {
+            color: var(--text, #f8fafc);
+        }
+
+        .api-inline-btn {
+            background: transparent;
+            border: none;
+            border-left: 1px solid #eef0f3;
+            height: 100%;
+            padding: 0 14px;
+            cursor: pointer;
+            color: #64748b;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .api-inline-btn:hover {
+            color: #1e293b;
+            background-color: #f8fafc;
+        }
+
+        [data-theme="dark"] .api-inline-btn,
+        body.dark-mode .api-inline-btn {
+            border-left-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted, #94a3b8);
+        }
+
+        [data-theme="dark"] .api-inline-btn:hover,
+        body.dark-mode .api-inline-btn:hover {
+            color: var(--text, #f8fafc);
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .btn-clean-outline {
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            height: 42px;
+            padding: 0 20px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: none !important;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .btn-clean-outline:hover {
+            border-color: #cbd5e1;
+            background-color: #f8fafc;
+        }
+
+        [data-theme="dark"] .btn-clean-outline,
+        body.dark-mode .btn-clean-outline {
+            background: var(--surface-alt, #323842);
+            border-color: rgba(255, 255, 255, 0.12);
+            color: var(--text, #f8fafc);
+        }
+
+        [data-theme="dark"] .btn-clean-outline:hover,
+        body.dark-mode .btn-clean-outline:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .donor-badge-success {
+            font-size: 11px;
+            font-weight: 700;
+            color: #10b981;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        [data-theme="dark"] .donor-badge-success,
+        body.dark-mode .donor-badge-success {
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.15);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .donor-badge-locked {
+            font-size: 11px;
+            font-weight: 700;
+            color: #ef4444;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        [data-theme="dark"] .donor-badge-locked,
+        body.dark-mode .donor-badge-locked {
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .form-actions-row {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .btn-clean-save {
+            background: var(--primary, #5865f2);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            height: 42px;
+            padding: 0 34px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: none !important;
+            transition: opacity 0.15s ease, background-color 0.15s ease;
+        }
+
+        .btn-clean-save:hover {
+            opacity: 0.92;
+        }
+
+        .btn-clean-save:active {
+            opacity: 0.85;
+        }
+
+        .clean-alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid transparent;
+        }
+
+        .clean-alert-danger {
+            background: #fef2f2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        .clean-alert-success {
+            background: #f0fdf4;
+            color: #166534;
+            border-color: #bbf7d0;
+        }
+
+        [data-theme="dark"] .clean-alert-danger,
+        body.dark-mode .clean-alert-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        [data-theme="dark"] .clean-alert-success,
+        body.dark-mode .clean-alert-success {
+            background: rgba(34, 197, 94, 0.15);
+            color: #86efac;
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-wrapper">
+        <div class="app-shell animate-fade-in">
+            <%- include('sidebar', { activePage: 'profile' }) %>
+
+            <main class="workspace">
+
+                <header class="topbar">
+                    <div class="topbar-left">
+                        <button id="topbar-sidebar-toggle" class="action-icon-btn" title="Buka / Tutup Sidebar">
+                            <i class="ph ph-list"></i>
+                        </button>
+                        <div class="topbar-brand-title">
+                            <a href="/dashboard" style="display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 13px; text-decoration: none;">
+                                <i class="ph ph-arrow-left"></i> <span>Dashboard</span>
+                            </a>
+                            <span style="color: var(--text-light);">/</span>
+                            <span>Profil Pengguna</span>
+                        </div>
+                    </div>
+
+                    <div class="topbar-right">
+                        <div class="topbar-actions">
+                            <button id="topbar-lang-btn" class="action-icon-btn lang-pill-btn" title="Ganti Bahasa (ID / EN)">
+                                <i class="ph ph-translate"></i>
+                                <span id="topbar-lang-badge" style="font-size: 11px; font-weight: 800; margin-left: 2px;">ID</span>
+                            </button>
+
+                            <button id="theme-toggle" class="action-icon-btn" title="Toggle Tema">
+                                <i class="ph ph-moon"></i>
+                            </button>
+                            <a href="https://discord.com" target="_blank" class="action-icon-btn" title="Discord">
+                                <i class="ph ph-discord-logo"></i>
+                            </a>
+                            <a href="/profile" class="user-avatar-btn" title="Profil Anda">
+                                <img src="<%= user.avatarUrl || 'https://api.dicebear.com/7.x/bottts/svg?seed=' + user.username %>" alt="User Avatar">
+                            </a>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="profile-clean-container">
+
+                    <% if (typeof error !== 'undefined' && error) { %>
+                        <div class="clean-alert clean-alert-danger" id="flashAlert" style="display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <i class="ph ph-warning-circle" style="font-size: 18px;"></i>
+                                <span><%= error %></span>
+                            </div>
+                            <button type="button" onclick="dismissFlashAlert()" style="background: none; border: none; cursor: pointer; color: inherit; font-size: 16px; padding: 0 4px; display: inline-flex; align-items: center;" title="Tutup">
+                                <i class="ph ph-x"></i>
+                            </button>
+                        </div>
+                    <% } %>
+                    <% if (typeof success !== 'undefined' && success) { %>
+                        <div class="clean-alert clean-alert-success" id="flashAlert" style="display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <i class="ph ph-check-circle" style="font-size: 18px;"></i>
+                                <span><%= success %></span>
+                            </div>
+                            <button type="button" onclick="dismissFlashAlert()" style="background: none; border: none; cursor: pointer; color: inherit; font-size: 16px; padding: 0 4px; display: inline-flex; align-items: center;" title="Tutup">
+                                <i class="ph ph-x"></i>
+                            </button>
+                        </div>
+                    <% } %>
+
+                    <div class="profile-clean-card">
+                        <div class="profile-card-header">
+                            <span class="title-accent-bar"></span>
+                            <h2 class="profile-card-title">Detail Profile</h2>
+                        </div>
+
+                        <div class="detail-grid">
+
+                            <div class="detail-item">
+                                <div class="detail-item-label">Username</div>
+                                <div class="detail-item-value"><%= user.username %></div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-item-label">Email</div>
+                                <div class="detail-item-value"><%= user.email || (user.username + '@gmail.com') %></div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-item-label">Phone Number</div>
+                                <div class="detail-item-value"><%= user.phone || '6283839074956' %></div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-item-label">Api Key</div>
+                                <div class="detail-item-value" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                                    <span style="font-family: monospace; font-size: 13.5px;" id="apiKeySpan"><%= user.apiKey ? (user.apiKey.length > 20 ? user.apiKey.slice(0, 18) + '...' : user.apiKey) : 'f08a9ea6f7ffccdba9f37155' %></span>
+                                    <button type="button" onclick="copyFullApiKey()" title="Salin API Key" class="copy-icon-btn">
+                                        <i class="ph ph-copy" style="font-size: 16px;"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-item-label">Request Total</div>
+                                <div class="detail-item-value"><%= user.apiHits || 5 %></div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-item-label">Request Today</div>
+                                <div class="detail-item-value"><%= user.apiHits || 0 %> / <%= user.apiLimit === -1 ? '10' : (user.apiLimit || 10) %></div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-item-label">Account Type</div>
+                                <div class="detail-item-value">
+                                    <% if (user.apiLimit === -1 || (user.apiUnlimitedUntil && new Date(user.apiUnlimitedUntil).getTime() > Date.now())) { %>
+                                        Unlimited Plan
+                                    <% } else if (user.role === 'admin') { %>
+                                        Admin Plan
+                                    <% } else { %>
+                                        Free Plan
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-item-label">Expired Date</div>
+                                <div class="detail-item-value">
+                                    <%= user.apiUnlimitedUntil ? new Date(user.apiUnlimitedUntil).toLocaleDateString('id-ID') : '-' %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-clean-card">
+                        <div class="profile-card-header">
+                            <h2 class="profile-card-title">Edit Profile</h2>
+                        </div>
+
+                        <form action="/profile" method="POST">
+                            <div class="form-row-grid">
+                                <div class="clean-form-group">
+                                    <label class="clean-form-label">Username</label>
+                                    <input type="text" name="username" class="clean-input-box" value="<%= user.username %>" required>
+                                </div>
+
+                                <div class="clean-form-group">
+                                    <label class="clean-form-label">Email</label>
+                                    <input type="email" name="email" class="clean-input-box" value="<%= user.email || (user.username + '@gmail.com') %>" placeholder="dcxdidin@gmail.com">
+                                </div>
+
+                                <div class="clean-form-group">
+                                    <label class="clean-form-label">Phone Number</label>
+                                    <div class="phone-group-wrapper">
+                                        <div class="phone-flag-box">
+                                            <span>🇮🇩</span>
+                                            <i class="ph ph-caret-down" style="font-size: 10px; color: #94a3b8;"></i>
+                                        </div>
+                                        <input type="text" name="phone" class="phone-input-field" value="<%= user.phone || '+62 838 3907 4956' %>" placeholder="+62 838 3907 4956">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions-row">
+                                <button type="submit" class="btn-clean-save">Save</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="profile-clean-card">
+                        <div class="profile-card-header">
+                            <h2 class="profile-card-title">API Key Settings</h2>
+                        </div>
+
+                        <div class="form-row-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 0;">
+
+                            <div class="clean-form-group">
+                                <label class="clean-form-label">API Key Saat Ini</label>
+                                <div class="api-input-container" style="margin-bottom: 12px;">
+                                    <input type="password" id="fullApiKeyInput" class="api-field-text" value="<%= user.apiKey || '' %>" readonly>
+                                    <button type="button" class="api-inline-btn" onclick="toggleApiKeyVisibility()" title="Lihat / Sembunyikan API Key">
+                                        <i class="ph ph-eye" id="apiEyeIcon"></i>
+                                    </button>
+                                    <button type="button" class="api-inline-btn" onclick="copyFullApiKey()" title="Salin API Key Lengkap">
+                                        <i class="ph ph-copy"></i>
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <form action="/profile/regenerate-key" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membuat ulang API Key acak? API Key lama tidak akan bisa digunakan lagi.');" style="margin: 0;">
+                                        <button type="submit" class="btn-clean-outline">
+                                             <i class="ph ph-arrows-clockwise"></i> Generate Acak
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div class="clean-form-group">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px;">
+                                    <label class="clean-form-label" style="margin-bottom: 0;">Custom API Key</label>
+                                    <% if (typeof isDonor !== 'undefined' && isDonor) { %>
+                                        <span class="donor-badge-success">
+                                            Akses Terbuka (Donatur 5K)
+                                        </span>
+                                    <% } else { %>
+                                        <span class="donor-badge-locked">
+                                            Khusus Donatur Min. 5K
+                                        </span>
+                                    <% } %>
+                                </div>
+
+                                <% if (typeof isDonor !== 'undefined' && isDonor) { %>
+                                    <form action="/profile/custom-key" method="POST" style="margin: 0;">
+                                        <div style="display: flex; gap: 10px;">
+                                            <input type="text" name="customApiKey" class="clean-input-box" placeholder="Contoh: didincode-key" required minlength="3" maxlength="64" value="<%= (user.apiKey && !user.apiKey.startsWith('nero_')) ? user.apiKey : '' %>">
+                                            <button type="submit" class="btn-clean-save" style="white-space: nowrap; padding: 0 20px;">
+                                                Simpan
+                                            </button>
+                                        </div>
+                                    </form>
+                                <% } else { %>
+                                    <div style="display: flex; gap: 10px;">
+                                        <input type="text" class="clean-input-box" placeholder="Terkunci (Donasi minimal Rp 5.000)" disabled>
+                                        <a href="/donate" class="btn-clean-save" style="text-decoration: none; white-space: nowrap; padding: 0 16px; background: #5865f2;">
+                                            Donasi 5K
+                                        </a>
+                                    </div>
+                                <% } %>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="profile-clean-card">
+                        <div class="profile-card-header">
+                            <h2 class="profile-card-title">Change Password</h2>
+                        </div>
+
+                        <form action="/profile/password" method="POST">
+                            <div class="form-row-grid">
+                                <div class="clean-form-group">
+                                    <label class="clean-form-label">Old Password</label>
+                                    <input type="password" name="currentPassword" class="clean-input-box" required>
+                                </div>
+
+                                <div class="clean-form-group">
+                                    <label class="clean-form-label">New Password</label>
+                                    <input type="password" name="newPassword" class="clean-input-box" required minlength="6">
+                                </div>
+
+                                <div class="clean-form-group">
+                                    <label class="clean-form-label">Confirm New Password</label>
+                                    <input type="password" name="confirmPassword" class="clean-input-box" required minlength="6">
+                                </div>
+                            </div>
+
+                            <div class="form-actions-row">
+                                <button type="submit" class="btn-clean-save">Save</button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('fullApiKeyInput');
+            const icon = document.getElementById('apiEyeIcon');
+            if (!input || !icon) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'ph ph-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'ph ph-eye';
+            }
+        }
+
+        function copyFullApiKey() {
+            const apiKey = "<%= user.apiKey || '' %>";
+            if (apiKey) {
+                navigator.clipboard.writeText(apiKey).then(() => {
+                    alert('API Key berhasil disalin: ' + apiKey);
+                }).catch(() => {
+                    prompt('Salin API Key manual:', apiKey);
+                });
+            } else {
+                alert('Tidak ada API Key yang tersimpan.');
+            }
+        }
+
+        if (window.location.search) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        function dismissFlashAlert() {
+            const alertEl = document.getElementById('flashAlert');
+            if (alertEl) {
+                alertEl.style.display = 'none';
+            }
+        }
+
+        setTimeout(() => {
+            const alertEl = document.getElementById('flashAlert');
+            if (alertEl) {
+                alertEl.style.display = 'none';
+            }
+        }, 3500);
+</script>
+</body>
+</html>

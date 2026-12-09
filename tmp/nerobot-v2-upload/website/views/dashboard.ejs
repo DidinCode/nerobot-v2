@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nero Bot - Dashboard</title>
+    <link rel="icon" type="image/png" href="/img/nero.png">
+    <link rel="stylesheet" href="/css/style.css?v=<%= Date.now() %>">
+    <script src="/js/theme.js?v=<%= Date.now() %>"></script>
+    <script src="/js/i18n.js?v=<%= Date.now() %>"></script>
+</head>
+<body>
+    <div class="layout-wrapper">
+        <div class="app-shell animate-fade-in">
+            <%- include('sidebar', { activePage: 'dashboard' }) %>
+
+            <main class="workspace">
+
+                <header class="topbar">
+                    <div class="topbar-left">
+                        <button id="topbar-sidebar-toggle" class="action-icon-btn" title="Buka / Tutup Sidebar">
+                            <i class="ph ph-list"></i>
+                        </button>
+                        <div class="topbar-brand-title">
+                            <span>Nero Dashboard</span>
+                        </div>
+                    </div>
+
+                    <div class="topbar-right">
+                        <div class="search-bar">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <input type="text" data-i18n-placeholder="topbar.search_placeholder" placeholder="Cari apa saja...">
+                        </div>
+
+                        <div class="topbar-actions">
+                            <button id="topbar-lang-btn" class="action-icon-btn lang-pill-btn"  title="Ganti Bahasa (ID / EN)">
+                                <i class="ph ph-translate"></i>
+                                <span id="topbar-lang-badge" style="font-size: 11px; font-weight: 800; margin-left: 2px;">ID</span>
+                            </button>
+                            <button id="theme-toggle" class="action-icon-btn" title="Toggle Tema">
+                                <i class="ph ph-moon"></i>
+                            </button>
+                            <a href="<%= (typeof settings !== 'undefined' && settings.discordLink) ? settings.discordLink : 'https://discord.com' %>" target="_blank" class="action-icon-btn" title="Discord Community">
+                                <i class="ph ph-discord-logo"></i>
+                            </a>
+                            <a href="/profile" class="user-avatar-btn" title="Profil Anda">
+                                <img src="<%= user.avatarUrl || 'https://api.dicebear.com/7.x/bottts/svg?seed=' + user.username %>" alt="User Avatar">
+                            </a>
+                        </div>
+                    </div>
+                </header>
+
+                <% if (typeof settings !== 'undefined' && settings.announcementBanner && settings.announcementBanner.trim()) { %>
+                    <div class="dash-announcement-banner">
+                        <div class="dash-announcement-icon">
+                            <i class="ph ph-megaphone-simple"></i>
+                        </div>
+                        <div class="dash-announcement-content">
+                            <%= settings.announcementBanner %>
+                        </div>
+                    </div>
+                <% } %>
+
+                <div class="bento-container" style="margin-top: 24px;">
+
+                    <div class="bento-stat stat-yellow">
+                        <div class="stat-header">
+                            <div class="stat-icon-wrap"><i class="ph ph-squares-four"></i></div>
+                            <div class="stat-dots" title="Status Live">
+                                <span class="dot dot-1"></span>
+                                <span class="dot dot-2"></span>
+                                <span class="dot dot-3"></span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="stat-value"><%= stats ? stats.servers : 0 %></div>
+                            <div class="stat-label" data-i18n="dash.stat_servers">Total Server Terhubung</div>
+                        </div>
+                    </div>
+
+                    <div class="bento-stat stat-white">
+                        <div class="stat-header">
+                            <div class="stat-icon-wrap"><i class="ph ph-users"></i></div>
+                            <div class="stat-dots" title="Status Live">
+                                <span class="dot dot-1"></span>
+                                <span class="dot dot-2"></span>
+                                <span class="dot dot-3"></span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="stat-value"><%= stats ? stats.users.toLocaleString() : 0 %></div>
+                            <div class="stat-label" data-i18n="dash.stat_users">Total Pengguna / Member</div>
+                        </div>
+                    </div>
+
+                    <div class="bento-stat stat-green">
+                        <div class="stat-header">
+                            <div class="stat-icon-wrap"><i class="ph ph-terminal-window"></i></div>
+                            <div class="stat-dots" title="Status Live">
+                                <span class="dot dot-1"></span>
+                                <span class="dot dot-2"></span>
+                                <span class="dot dot-3"></span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="stat-value"><%= stats ? stats.commands : 0 %></div>
+                            <div class="stat-label" data-i18n="dash.stat_commands">Command Bot Aktif</div>
+                        </div>
+                    </div>
+
+                    <div class="bento-stat stat-purple">
+                        <div class="stat-header">
+                            <div class="stat-icon-wrap"><i class="ph ph-key"></i></div>
+                            <div class="stat-dots" title="Status Live">
+                                <span class="dot dot-1"></span>
+                                <span class="dot dot-2"></span>
+                                <span class="dot dot-3"></span>
+                            </div>
+                        </div>
+                        <div>
+                            <% const isUnlDash = (typeof apiStats !== 'undefined' && apiStats && apiStats.isUnlimited); %>
+                            <div class="stat-value">
+                                <%= (typeof apiStats !== 'undefined' && apiStats) ? apiStats.hits : 0 %>
+                                <% if (isUnlDash) { %>
+                                    <span style="font-size: 13px; font-weight: 800; color: #5865F2;"> / ∞ Unlimited</span>
+                                <% } else { %>
+                                    <span style="font-size: 14px; font-weight: 600; color: var(--text-muted);"> / <%= (typeof apiStats !== 'undefined' && apiStats) ? apiStats.limit : 100 %></span>
+                                <% } %>
+                            </div>
+                            <div class="stat-label">
+                                <span>Kuota REST API</span>
+                                <% if (isUnlDash) { %>
+                                    <span class="badge" style="background: rgba(88, 101, 242, 0.1); color: #5865F2; border: 1px solid rgba(88, 101, 242, 0.25); font-size: 10px; font-weight: 700; padding: 2px 7px; margin-left: 6px; border-radius: 99px; display: inline-flex; align-items: center; gap: 3px;">
+                                        <i class="ph-fill ph-sparkle"></i> VIP
+                                    </span>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="grid-column: span 12;">
+                        <div class="compact-metric-card" style="padding: 22px;">
+                            <div class="section-header-compact" style="margin-bottom: 16px;">
+                                <div>
+                                    <h3 style="display: flex; align-items: center; gap: 8px;">
+                                        <i class="ph ph-sparkle" style="color: #F59E0B;"></i>
+                                        <span><%= (typeof settings !== 'undefined' && settings.infoBannerTitle && settings.infoBannerTitle.trim()) ? settings.infoBannerTitle : 'Informasi & Pengumuman Komunitas' %></span>
+                                    </h3>
+                                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                                        <%= (typeof settings !== 'undefined' && settings.infoBannerDesc && settings.infoBannerDesc.trim()) ? settings.infoBannerDesc : 'Pantau informasi, update bot, dan event komunitas resmi di sini.' %>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <%
+                                const currentBanner = (typeof settings !== 'undefined' && settings.infoBannerUrl && settings.infoBannerUrl.trim())
+                                    ? settings.infoBannerUrl
+                                    : 'https://i.ibb.co/4YBNyvP/images-76.jpg';
+                            %>
+                            <div class="dash-thumbnail-wrapper" style="position: relative; width: 100%; border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--border); box-shadow: var(--shadow-sm); background: #0c0d10;">
+                                <img src="<%= currentBanner %>" alt="Thumbnail Informasi" style="width: 100%; max-height: 380px; object-fit: cover; display: block; transition: transform 0.3s ease;">
+                                <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, transparent 0%, rgba(10, 10, 15, 0.92) 100%); padding: 22px 20px 16px; color: #ffffff;">
+                                    <h4 style="margin: 0 0 4px; font-size: 17px; font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,0.6);">
+                                        <%= (typeof settings !== 'undefined' && settings.infoBannerTitle && settings.infoBannerTitle.trim()) ? settings.infoBannerTitle : 'Informasi Resmi Nero Bot' %>
+                                    </h4>
+                                    <p style="margin: 0; font-size: 13px; opacity: 0.95; line-height: 1.4; text-shadow: 0 1px 3px rgba(0,0,0,0.6);">
+                                        <%= (typeof settings !== 'undefined' && settings.infoBannerDesc && settings.infoBannerDesc.trim()) ? settings.infoBannerDesc : 'Pantau pengumuman server dan informasi bot terbaru.' %>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="grid-column: span 8;">
+                        <div class="pro-trading-card" style="height: 100%;">
+
+                            <div class="pro-ticker-header">
+                                <div class="pro-ticker-left">
+                                    <div class="pro-symbol-row">
+                                        <div class="pro-symbol-name">
+                                            <i class="ph ph-chart-line-up" style="color: #00D2FF;"></i>
+                                            <span>NERO / BOT TELEMETRY</span>
+                                        </div>
+                                    </div>
+                                    <div class="pro-value-row">
+                                        <div class="pro-main-value" id="liveTickerValue">3,428 <span style="font-size: 15px; font-weight: 600; color: var(--text-muted);">req/min</span></div>
+                                        <span class="pro-change-badge">
+                                            <i class="ph ph-trend-up"></i> +18.4% (24H)
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+
+                                    <div class="pro-filter-group" id="chartTimeframeFilters">
+                                        <button type="button" class="pro-filter-btn" data-timeframe="1h">1H</button>
+                                        <button type="button" class="pro-filter-btn" data-timeframe="24h">24H</button>
+                                        <button type="button" class="pro-filter-btn active" data-timeframe="7d">7D</button>
+                                        <button type="button" class="pro-filter-btn" data-timeframe="30d">30D</button>
+                                        <button type="button" class="pro-filter-btn" data-timeframe="all">ALL</button>
+                                    </div>
+                                    <span style="font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 4px;">
+                                        <i class="ph ph-arrows-clockwise"></i> Auto-Refresh: 1s
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="pro-stats-strip">
+                                <div class="pro-stat-item">
+                                    <span>24H High:</span> <strong id="stat24hHigh">4,890</strong>
+                                </div>
+                                <span style="color: var(--border);">|</span>
+                                <div class="pro-stat-item">
+                                    <span>24H Low:</span> <strong id="stat24hLow">1,120</strong>
+                                </div>
+                                <span style="color: var(--border);">|</span>
+                                <div class="pro-stat-item">
+                                    <span>24H Volume:</span> <strong id="stat24hVol">64,812 req</strong>
+                                </div>
+                                <span style="color: var(--border);">|</span>
+                                <div class="pro-stat-item">
+                                    <span>Gateway Ping:</span> <strong style="color: #10B981;">18ms</strong>
+                                </div>
+                            </div>
+
+                            <div class="pro-chart-stage" id="chartStageContainer">
+                                <svg viewBox="0 0 760 220" id="tradingSvgChart" preserveAspectRatio="none">
+                                    <defs>
+
+                                        <linearGradient id="proAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#00D2FF" stop-opacity="0.32" />
+                                            <stop offset="65%" stop-color="#3B82F6" stop-opacity="0.08" />
+                                            <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.0" />
+                                        </linearGradient>
+
+                                        <linearGradient id="proLineGrad" x1="0" y1="0" x2="1" y2="0">
+                                            <stop offset="0%" stop-color="#F59E0B" />
+                                            <stop offset="35%" stop-color="#EC4899" />
+                                            <stop offset="70%" stop-color="#8B5CF6" />
+                                            <stop offset="100%" stop-color="#00D2FF" />
+                                        </linearGradient>
+
+                                        <linearGradient id="proSecondaryLineGrad" x1="0" y1="0" x2="1" y2="0">
+                                            <stop offset="0%" stop-color="#10B981" />
+                                            <stop offset="100%" stop-color="#059669" />
+                                        </linearGradient>
+
+                                        <linearGradient id="proSecondaryAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#10B981" stop-opacity="0.18" />
+                                            <stop offset="100%" stop-color="#10B981" stop-opacity="0.0" />
+                                        </linearGradient>
+
+                                        <filter id="proNeonGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#00D2FF" flood-opacity="0.4" />
+                                        </filter>
+                                    </defs>
+
+                                    <g class="chart-grid-group" opacity="0.35">
+                                        <line x1="35" y1="20" x2="750" y2="20" stroke="currentColor" stroke-dasharray="3,3" />
+                                        <line x1="35" y1="65" x2="750" y2="65" stroke="currentColor" stroke-dasharray="3,3" />
+                                        <line x1="35" y1="110" x2="750" y2="110" stroke="currentColor" stroke-dasharray="3,3" />
+                                        <line x1="35" y1="155" x2="750" y2="155" stroke="currentColor" stroke-dasharray="3,3" />
+                                        <line x1="35" y1="195" x2="750" y2="195" stroke="currentColor" stroke-dasharray="3,3" />
+                                    </g>
+
+                                    <g font-size="10" fill="currentColor" opacity="0.5" font-family="'Space Grotesk', sans-serif">
+                                        <text x="28" y="24" text-anchor="end">5.0k</text>
+                                        <text x="28" y="69" text-anchor="end">3.8k</text>
+                                        <text x="28" y="114" text-anchor="end">2.5k</text>
+                                        <text x="28" y="159" text-anchor="end">1.2k</text>
+                                        <text x="28" y="198" text-anchor="end">0.0k</text>
+                                    </g>
+
+                                    <path id="chartSecondaryArea" d="M 45,195 Q 110,170 180,140 T 320,165 T 460,130 T 600,150 T 740,110 L 740,195 Z"
+                                          fill="url(#proSecondaryAreaGrad)" />
+                                    <path id="chartSecondaryLine" d="M 45,195 Q 110,170 180,140 T 320,165 T 460,130 T 600,150 T 740,110"
+                                          fill="none" stroke="url(#proSecondaryLineGrad)" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+
+                                    <path id="chartPrimaryArea" d="M 45,195 Q 110,135 180,95 T 320,120 T 450,55 T 590,90 T 740,40 L 740,195 Z"
+                                          fill="url(#proAreaGrad)" />
+                                    <path id="chartPrimaryLine" d="M 45,195 Q 110,135 180,95 T 320,120 T 450,55 T 590,90 T 740,40"
+                                          fill="none" stroke="url(#proLineGrad)" stroke-width="3.5" stroke-linecap="round" filter="url(#proNeonGlow)" />
+
+                                    <line x1="180" y1="95" x2="180" y2="195" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="2,2" />
+                                    <line x1="450" y1="55" x2="450" y2="195" stroke="#00D2FF" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="2,2" />
+                                    <line x1="590" y1="90" x2="590" y2="195" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="2,2" />
+
+                                    <circle cx="180" cy="95" r="4.5" fill="#FFFFFF" stroke="#EC4899" stroke-width="2.5" />
+                                    <g transform="translate(148, 64)">
+                                        <rect width="64" height="20" rx="10" fill="#EC4899" />
+                                        <text x="32" y="14" fill="#FFFFFF" font-size="9.5" font-weight="800" text-anchor="middle" font-family="'Space Grotesk', sans-serif">1.8K REQ</text>
+                                    </g>
+
+                                    <circle cx="450" cy="55" r="5" fill="#FFFFFF" stroke="#00D2FF" stroke-width="3" />
+                                    <g transform="translate(416, 22)">
+                                        <rect width="68" height="22" rx="6" fill="#00D2FF" />
+                                        <text x="34" y="15" fill="#0B132B" font-size="10.5" font-weight="900" text-anchor="middle" font-family="'Space Grotesk', sans-serif">3.8K PEAK</text>
+                                    </g>
+
+                                    <circle cx="590" cy="90" r="4.5" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="2.5" />
+                                    <g transform="translate(560, 60)">
+                                        <rect width="60" height="20" rx="10" fill="#8B5CF6" />
+                                        <text x="30" y="14" fill="#FFFFFF" font-size="9.5" font-weight="800" text-anchor="middle" font-family="'Space Grotesk', sans-serif">2.4K REQ</text>
+                                    </g>
+
+                                    <circle cx="740" cy="40" r="9" fill="#00D2FF" opacity="0.3" class="live-dot-pulse" />
+                                    <circle cx="740" cy="40" r="5" fill="#00D2FF" stroke="#FFFFFF" stroke-width="2.5" />
+
+                                    <g font-size="10" fill="currentColor" opacity="0.6" font-family="'Space Grotesk', sans-serif">
+                                        <text x="50" y="215" text-anchor="middle">Sen, 00:00</text>
+                                        <text x="180" y="215" text-anchor="middle">Sel, 06:00</text>
+                                        <text x="320" y="215" text-anchor="middle">Rab, 12:00</text>
+                                        <text x="450" y="215" text-anchor="middle">Kam, 18:00</text>
+                                        <text x="590" y="215" text-anchor="middle">Jum, 22:00</text>
+                                        <text x="730" y="215" text-anchor="middle">Sab (Live)</text>
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="grid-column: span 4; display: flex; flex-direction: column; gap: 16px;">
+
+                        <div class="compact-metric-card donut-card-container" style="padding: 20px;">
+                            <div class="section-header-compact" style="margin-bottom: 8px;">
+                                <h3 style="font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
+                                    <i class="ph ph-chart-pie-slice" style="color: #00D2FF;"></i> <span data-i18n="dash.cat_title">Kategori Command Populer</span>
+                                </h3>
+                            </div>
+
+                            <div class="donut-chart-wrap">
+                                <svg class="donut-spinning-ring" width="160" height="160" viewBox="0 0 160 160">
+
+                                    <circle cx="80" cy="80" r="62" fill="none" stroke="currentColor" stroke-width="14" opacity="0.06" />
+
+                                    <circle cx="80" cy="80" r="62" fill="none" stroke="#3B82F6" stroke-width="14"
+                                            stroke-dasharray="140 390" stroke-dashoffset="0" stroke-linecap="round" />
+
+                                    <circle cx="80" cy="80" r="62" fill="none" stroke="#8B5CF6" stroke-width="14"
+                                            stroke-dasharray="78 390" stroke-dashoffset="-160" stroke-linecap="round" />
+
+                                    <circle cx="80" cy="80" r="62" fill="none" stroke="#14B8A6" stroke-width="14"
+                                            stroke-dasharray="55 390" stroke-dashoffset="-258" stroke-linecap="round" />
+
+                                    <circle cx="80" cy="80" r="62" fill="none" stroke="#F59E0B" stroke-width="14"
+                                            stroke-dasharray="37 390" stroke-dashoffset="-333" stroke-linecap="round" />
+                                </svg>
+                                <div class="donut-center-info">
+                                    <div class="donut-center-label" data-i18n="dash.cat_total">TOTAL EKSEKUSI</div>
+                                    <div class="donut-center-val">48.2K</div>
+                                </div>
+                            </div>
+
+                            <div class="donut-legend-grid">
+                                <div class="donut-legend-item">
+                                    <span class="legend-color-dot" style="background: #3B82F6; box-shadow: 0 0 6px #3B82F680;"></span>
+                                    <span data-i18n="dash.cat_mod">Moderasi (45%)</span>
+                                </div>
+                                <div class="donut-legend-item">
+                                    <span class="legend-color-dot" style="background: #8B5CF6; box-shadow: 0 0 6px #8B5CF680;"></span>
+                                    <span data-i18n="dash.cat_voice">Voice (25%)</span>
+                                </div>
+                                <div class="donut-legend-item">
+                                    <span class="legend-color-dot" style="background: #14B8A6; box-shadow: 0 0 6px #14B8A680;"></span>
+                                    <span data-i18n="dash.cat_util">Utilitas (18%)</span>
+                                </div>
+                                <div class="donut-legend-item">
+                                    <span class="legend-color-dot" style="background: #F59E0B; box-shadow: 0 0 6px #F59E0B80;"></span>
+                                    <span data-i18n="dash.cat_games">Games (12%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="compact-metric-card" style="padding: 16px 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <div class="metric-title" style="font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px;">
+                                    <i class="ph ph-cpu" style="color: #10B981;"></i> <span data-i18n="dash.cluster_title">Node.js Cluster Health</span>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;">
+                                <div style="background: var(--bg-subtle); padding: 8px 12px; border-radius: var(--radius-xs); border: 1px solid var(--border-subtle);">
+                                    <div style="font-size: 10px; color: var(--text-muted); font-weight: 700;" data-i18n="dash.cluster_uptime">UPTIME 7D</div>
+                                    <div style="font-size: 16px; font-weight: 900; color: #10B981;">99.98%</div>
+                                </div>
+                                <div style="background: var(--bg-subtle); padding: 8px 12px; border-radius: var(--radius-xs); border: 1px solid var(--border-subtle);">
+                                    <div style="font-size: 10px; color: var(--text-muted); font-weight: 700;" data-i18n="dash.cluster_mem">HEAP MEM</div>
+                                    <div style="font-size: 16px; font-weight: 900; color: #8B5CF6;">142 MB</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="grid-column: span 12;">
+                        <div class="compact-metric-card" style="padding: 24px;">
+                            <div class="section-header-compact" style="margin-bottom: 16px;">
+                                <div>
+                                    <h3 style="display: flex; align-items: center; gap: 8px;">
+                                        <i class="ph ph-share-network"></i> <span data-i18n="dash.social_title">Komunitas & Media Sosial</span>
+                                    </h3>
+                                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;" data-i18n="dash.social_sub">
+                                        Kunjungi channel resmi dan bergabunglah dengan komunitas Nero Bot.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="social-links-grid">
+                                <a href="<%= (typeof settings !== 'undefined' && settings.discordLink) ? settings.discordLink : 'https://discord.com' %>" target="_blank" class="social-link-card">
+                                    <div class="social-link-icon discord">
+                                        <i class="ph ph-discord-logo"></i>
+                                    </div>
+                                    <div class="social-link-info">
+                                        <span class="social-link-name">Discord Server</span>
+                                        <span class="social-link-action" data-i18n="dash.join_discord">Gabung Discord <i class="ph ph-arrow-up-right"></i></span>
+                                    </div>
+                                </a>
+
+                                <a href="<%= (typeof settings !== 'undefined' && settings.tiktokLink) ? settings.tiktokLink : 'https://tiktok.com' %>" target="_blank" class="social-link-card">
+                                    <div class="social-link-icon tiktok">
+                                        <i class="ph ph-tiktok-logo"></i>
+                                    </div>
+                                    <div class="social-link-info">
+                                        <span class="social-link-name">TikTok Official</span>
+                                        <span class="social-link-action" data-i18n="dash.follow_tiktok">Follow TikTok <i class="ph ph-arrow-up-right"></i></span>
+                                    </div>
+                                </a>
+
+                                <a href="<%= (typeof settings !== 'undefined' && settings.youtubeLink) ? settings.youtubeLink : 'https://youtube.com' %>" target="_blank" class="social-link-card">
+                                    <div class="social-link-icon youtube">
+                                        <i class="ph ph-youtube-logo"></i>
+                                    </div>
+                                    <div class="social-link-info">
+                                        <span class="social-link-name">YouTube Channel</span>
+                                        <span class="social-link-action" data-i18n="dash.sub_youtube">Subscribe YouTube <i class="ph ph-arrow-up-right"></i></span>
+                                    </div>
+                                </a>
+
+                                <a href="<%= (typeof settings !== 'undefined' && settings.websiteLink) ? settings.websiteLink : 'https://discord.gg' %>" target="_blank" class="social-link-card">
+                                    <div class="social-link-icon website">
+                                        <i class="ph ph-globe"></i>
+                                    </div>
+                                    <div class="social-link-info">
+                                        <span class="social-link-name">Website & Linktree</span>
+                                        <span class="social-link-action" data-i18n="dash.visit_web">Kunjungi Web <i class="ph ph-arrow-up-right"></i></span>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </main>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const chartDataPresets = {
+                '1h': {
+                    primaryPath: "M 45,180 Q 110,120 180,140 T 320,110 T 450,150 T 590,80 T 740,60",
+                    primaryArea: "M 45,180 Q 110,120 180,140 T 320,110 T 450,150 T 590,80 T 740,60 L 740,195 Z",
+                    secondaryPath: "M 45,190 Q 110,160 180,170 T 320,140 T 450,170 T 590,130 T 740,110",
+                    secondaryArea: "M 45,190 Q 110,160 180,170 T 320,140 T 450,170 T 590,130 T 740,110 L 740,195 Z",
+                    mainVal: "842",
+                    high: "1,120",
+                    low: "380",
+                    vol: "12,450 req"
+                },
+                '24h': {
+                    primaryPath: "M 45,160 Q 110,140 180,80 T 320,105 T 450,45 T 590,75 T 740,50",
+                    primaryArea: "M 45,160 Q 110,140 180,80 T 320,105 T 450,45 T 590,75 T 740,50 L 740,195 Z",
+                    secondaryPath: "M 45,185 Q 110,155 180,125 T 320,145 T 450,95 T 590,125 T 740,90",
+                    secondaryArea: "M 45,185 Q 110,155 180,125 T 320,145 T 450,95 T 590,125 T 740,90 L 740,195 Z",
+                    mainVal: "2,190",
+                    high: "3,400",
+                    low: "780",
+                    vol: "38,200 req"
+                },
+                '7d': {
+                    primaryPath: "M 45,195 Q 110,135 180,95 T 320,120 T 450,55 T 590,90 T 740,40",
+                    primaryArea: "M 45,195 Q 110,135 180,95 T 320,120 T 450,55 T 590,90 T 740,40 L 740,195 Z",
+                    secondaryPath: "M 45,195 Q 110,170 180,140 T 320,165 T 460,130 T 600,150 T 740,110",
+                    secondaryArea: "M 45,195 Q 110,170 180,140 T 320,165 T 460,130 T 600,150 T 740,110 L 740,195 Z",
+                    mainVal: "3,428",
+                    high: "4,890",
+                    low: "1,120",
+                    vol: "64,812 req"
+                },
+                '30d': {
+                    primaryPath: "M 45,170 Q 110,110 180,70 T 320,85 T 450,30 T 590,60 T 740,35",
+                    primaryArea: "M 45,170 Q 110,110 180,70 T 320,85 T 450,30 T 590,60 T 740,35 L 740,195 Z",
+                    secondaryPath: "M 45,190 Q 110,150 180,120 T 320,130 T 450,80 T 590,110 T 740,85",
+                    secondaryArea: "M 45,190 Q 110,150 180,120 T 320,130 T 450,80 T 590,110 T 740,85 L 740,195 Z",
+                    mainVal: "14,820",
+                    high: "22,400",
+                    low: "5,300",
+                    vol: "248,000 req"
+                },
+                'all': {
+                    primaryPath: "M 45,185 Q 110,95 180,50 T 320,60 T 450,25 T 590,40 T 740,20",
+                    primaryArea: "M 45,185 Q 110,95 180,50 T 320,60 T 450,25 T 590,40 T 740,20 L 740,195 Z",
+                    secondaryPath: "M 45,195 Q 110,140 180,90 T 320,110 T 450,65 T 590,85 T 740,65",
+                    secondaryArea: "M 45,195 Q 110,140 180,90 T 320,110 T 450,65 T 590,85 T 740,65 L 740,195 Z",
+                    mainVal: "48,200",
+                    high: "54,000",
+                    low: "8,900",
+                    vol: "892,400 req"
+                }
+            };
+
+            const filterBtns = document.querySelectorAll('#chartTimeframeFilters .pro-filter-btn');
+            const primaryLine = document.getElementById('chartPrimaryLine');
+            const primaryArea = document.getElementById('chartPrimaryArea');
+            const secondaryLine = document.getElementById('chartSecondaryLine');
+            const secondaryArea = document.getElementById('chartSecondaryArea');
+            const liveTickerVal = document.getElementById('liveTickerValue');
+            const statHigh = document.getElementById('stat24hHigh');
+            const statLow = document.getElementById('stat24hLow');
+            const statVol = document.getElementById('stat24hVol');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const tf = btn.dataset.timeframe;
+                    const d = chartDataPresets[tf];
+                    if (!d) return;
+
+                    if (primaryLine) primaryLine.setAttribute('d', d.primaryPath);
+                    if (primaryArea) primaryArea.setAttribute('d', d.primaryArea);
+                    if (secondaryLine) secondaryLine.setAttribute('d', d.secondaryPath);
+                    if (secondaryArea) secondaryArea.setAttribute('d', d.secondaryArea);
+
+                    if (liveTickerVal) liveTickerVal.innerHTML = `${d.mainVal} <span style="font-size: 15px; font-weight: 600; color: var(--text-muted);">req/min</span>`;
+                    if (statHigh) statHigh.textContent = d.high;
+                    if (statLow) statLow.textContent = d.low;
+                    if (statVol) statVol.textContent = d.vol;
+                });
+            });
+
+            const svg = document.getElementById('tradingSvgChart');
+            const crossLine = document.getElementById('interactiveCrosshairLine');
+            const crossDot = document.getElementById('interactiveCrosshairDot');
+
+            if (svg && crossLine && crossDot) {
+                svg.addEventListener('mousemove', (e) => {
+                    const rect = svg.getBoundingClientRect();
+                    const x = ((e.clientX - rect.left) / rect.width) * 760;
+                    if (x >= 40 && x <= 745) {
+                        crossLine.setAttribute('x1', x);
+                        crossLine.setAttribute('x2', x);
+                        crossLine.setAttribute('opacity', '0.7');
+                        crossDot.setAttribute('cx', x);
+                        crossDot.setAttribute('cy', 80);
+                        crossDot.setAttribute('opacity', '1');
+                    }
+                });
+
+                svg.addEventListener('mouseleave', () => {
+                    crossLine.setAttribute('opacity', '0');
+                    crossDot.setAttribute('opacity', '0');
+                });
+            }
+
+            setInterval(() => {
+                if (!liveTickerVal) return;
+                const activeBtn = document.querySelector('#chartTimeframeFilters .pro-filter-btn.active');
+                if (activeBtn && activeBtn.dataset.timeframe === '7d') {
+                    const base = 3428;
+                    const delta = Math.floor(Math.random() * 31) - 15;
+                    const newVal = (base + delta).toLocaleString();
+                    liveTickerVal.innerHTML = `${newVal} <span style="font-size: 15px; font-weight: 600; color: var(--text-muted);">req/min</span>`;
+                }
+            }, 2500);
+        })();
+</script>
+</body>
+</html>

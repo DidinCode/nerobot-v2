@@ -1,0 +1,252 @@
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header-row">
+        <button id="sidebar-toggle-btn" class="sidebar-toggle-btn sidebar-menu-btn" title="Tutup Sidebar (Garis 3)" aria-label="Tutup Sidebar">
+            <i class="ph ph-list"></i>
+        </button>
+        <a href="/dashboard" class="sidebar-brand-wrapper" title="Nero Bot">
+            <div class="sidebar-logo-circle">
+                <img src="/img/nero.png" alt="Nero Bot Logo" onerror="this.src='/assets/nero.png'">
+            </div>
+            <span class="sidebar-brand-text">Nero Bot</span>
+        </a>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/dashboard" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>" title="Dashboard">
+            <i class="ph ph-squares-four"></i>
+            <span class="nav-text" data-i18n="nav.dashboard">Dashboard</span>
+        </a>
+        <a href="/listserver" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'servers' ? 'active' : '' %>" title="Server Discord">
+            <i class="ph ph-hard-drives"></i>
+            <span class="nav-text" data-i18n="nav.servers">Server Discord</span>
+        </a>
+        <a href="/profile" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'profile' ? 'active' : '' %>" title="Profil Anda">
+            <i class="ph ph-user"></i>
+            <span class="nav-text" data-i18n="nav.profile">Profil Anda</span>
+        </a>
+        <% if (typeof user !== 'undefined' && user && user.role === 'admin') { %>
+            <a href="/admin" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'admin' ? 'active' : '' %>" title="Admin Panel">
+                <i class="ph ph-crown"></i>
+                <span class="nav-text" data-i18n="nav.admin">Admin Panel</span>
+            </a>
+        <% } %>
+        <a href="/donate" class="nav-item nav-donate-btn <%= typeof activePage !== 'undefined' && activePage === 'donate' ? 'active' : '' %>" title="Donasi & Dukungan QRIS">
+            <i class="ph ph-heart" style="color: #EF4444;"></i>
+            <span class="nav-text">Donate</span>
+        </a>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-category-label">Rest Api's</div>
+
+        <div class="nav-accordion <%= (typeof activePage !== 'undefined' && activePage.startsWith('api-') && activePage !== 'api-all') ? 'open' : '' %>">
+            <button class="nav-item accordion-btn" title="REST API Fitur" onclick="this.parentElement.classList.toggle('open')">
+                <i class="ph ph-plugs-connected"></i>
+                <span class="nav-text">Fitur</span>
+                <i class="ph ph-caret-down accordion-icon" style="margin-left: auto;"></i>
+            </button>
+            <div class="accordion-content">
+                <a href="/api-docs?category=Maker" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-maker' ? 'active' : '' %>" title="Maker">
+                    <i class="ph ph-paint-brush"></i>
+                    <span class="nav-text">Maker</span>
+                </a>
+                <a href="/api-docs?category=Canvas" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-canvas' ? 'active' : '' %>" title="Canvas">
+                    <i class="ph ph-image"></i>
+                    <span class="nav-text">Canvas</span>
+                </a>
+                <a href="/api-docs?category=AI" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-ai' ? 'active' : '' %>" title="AI">
+                    <i class="ph ph-robot"></i>
+                    <span class="nav-text">AI</span>
+                </a>
+                <a href="/api-docs?category=Downloader" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-downloader' ? 'active' : '' %>" title="Downloader">
+                    <i class="ph ph-download-simple"></i>
+                    <span class="nav-text">Downloader</span>
+                </a>
+                <a href="/api-docs?category=Anime" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-anime' ? 'active' : '' %>" title="Anime">
+                    <i class="ph ph-sparkle"></i>
+                    <span class="nav-text">Anime</span>
+                </a>
+                <a href="/api-docs?category=Tools" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-tools' ? 'active' : '' %>" title="Tools">
+                    <i class="ph ph-wrench"></i>
+                    <span class="nav-text">Tools</span>
+                </a>
+                <a href="/api-docs?category=Bypass" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-bypass' ? 'active' : '' %>" title="Bypass">
+                    <i class="ph ph-shield-check"></i>
+                    <span class="nav-text">Bypass</span>
+                </a>
+                <a href="/api-docs?category=Games" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-games' ? 'active' : '' %>" title="Games">
+                    <i class="ph ph-game-controller"></i>
+                    <span class="nav-text">Games</span>
+                </a>
+                <a href="/api-docs?category=Stalker" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-stalker' ? 'active' : '' %>" title="Stalker">
+                    <i class="ph ph-user-focus"></i>
+                    <span class="nav-text">Stalker</span>
+                </a>
+                <a href="/api-docs?category=Search" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-search' ? 'active' : '' %>" title="Search">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <span class="nav-text">Search</span>
+                </a>
+                <a href="/api-docs?category=Primbon" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-primbon' ? 'active' : '' %>" title="Primbon">
+                    <i class="ph ph-compass"></i>
+                    <span class="nav-text">Primbon</span>
+                </a>
+                <a href="/api-docs?category=Random" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-random' ? 'active' : '' %>" title="Random">
+                    <i class="ph ph-shuffle"></i>
+                    <span class="nav-text">Random</span>
+                </a>
+                <a href="/api-docs?category=Islami" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'api-islami' ? 'active' : '' %>" title="Islami">
+                    <i class="ph ph-moon-stars"></i>
+                    <span class="nav-text">Islami</span>
+                </a>
+            </div>
+        </div>
+
+        <a href="/api-docs" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'api-all' ? 'active' : '' %>" title="All Fitur">
+            <i class="ph ph-squares-four"></i>
+            <span class="nav-text">All Fitur</span>
+        </a>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-category-label">Tools & Utilities</div>
+
+        <div class="nav-accordion <%= (typeof activePage !== 'undefined' && ['tool-charcode', 'tool-htmlescape', 'tool-livecoding', 'tool-phpobfuscator', 'tool-qr'].includes(activePage)) ? 'open' : '' %>">
+            <button class="nav-item accordion-btn" title="Programmer Tools" onclick="this.parentElement.classList.toggle('open')">
+                <i class="ph ph-code"></i>
+                <span class="nav-text">Programmer</span>
+                <i class="ph ph-caret-down accordion-icon" style="margin-left: auto;"></i>
+            </button>
+            <div class="accordion-content">
+                <a href="/tools/charcode" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'tool-charcode' ? 'active' : '' %>" title="Text To Charcode">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">Text To Charcode</span>
+                </a>
+                <a href="/tools/html-escape" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'tool-htmlescape' ? 'active' : '' %>" title="Html Escape">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">Html Escape</span>
+                </a>
+                <a href="/tools/live-coding" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'tool-livecoding' ? 'active' : '' %>" title="Live Coding">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">Live Coding</span>
+                </a>
+
+                <a href="/tools/qr-generator" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'tool-qr' ? 'active' : '' %>" title="QR Code Generator">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">QR Generator</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="nav-accordion <%= (typeof activePage !== 'undefined' && ['dns-lookup', 'dns-propagation', 'http-headers', 'ssl-checker', 'speed-test', 'subnet-calculator', 'tool-ip'].includes(activePage)) ? 'open' : '' %>">
+            <button class="nav-item accordion-btn" title="Network Tools" onclick="this.parentElement.classList.toggle('open')">
+                <i class="ph ph-broadcast"></i>
+                <span class="nav-text">Network</span>
+                <i class="ph ph-caret-down accordion-icon" style="margin-left: auto;"></i>
+            </button>
+            <div class="accordion-content">
+                <a href="/tools/dns-lookup" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'dns-lookup' ? 'active' : '' %>" title="DNS Lookup">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">DNS Lookup</span>
+                </a>
+                <a href="/tools/dns-propagation" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'dns-propagation' ? 'active' : '' %>" title="DNS Propagation">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">DNS Propagation</span>
+                </a>
+                <a href="/tools/http-headers" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'http-headers' ? 'active' : '' %>" title="HTTP Headers">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">HTTP Headers</span>
+                </a>
+                <a href="/tools/ssl-checker" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'ssl-checker' ? 'active' : '' %>" title="SSL Checker">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">SSL Checker</span>
+                </a>
+                <a href="/tools/speed-test" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'speed-test' ? 'active' : '' %>" title="Speed Test">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">Speed Test</span>
+                </a>
+                <a href="/tools/subnet-calculator" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'subnet-calculator' ? 'active' : '' %>" title="Subnet Calculator">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">Subnet Calculator</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="nav-accordion <%= (typeof activePage !== 'undefined' && ['text-encryption', 'file-encryption', 'hash-generator', 'encoder-decoder', 'decode-hash', 'tool-encrypt-decrypt'].includes(activePage)) ? 'open' : '' %>">
+            <button class="nav-item accordion-btn" title="Encrypt Decrypt Tools" onclick="this.parentElement.classList.toggle('open')">
+                <i class="ph ph-lock-key"></i>
+                <span class="nav-text">Encrypt Decrypt</span>
+                <i class="ph ph-caret-down accordion-icon" style="margin-left: auto;"></i>
+            </button>
+            <div class="accordion-content">
+
+                <a href="/tools/hash-generator" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'hash-generator' ? 'active' : '' %>" title="Hash Generator">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">Hash Generator</span>
+                </a>
+                <a href="/tools/encoder-decoder" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'encoder-decoder' ? 'active' : '' %>" title="Encoder & Decoder">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">Encoder & Decoder</span>
+                </a>
+                <a href="/tools/php-obfuscator" class="nav-item nav-item-sub <%= typeof activePage !== 'undefined' && activePage === 'tool-phpobfuscator' ? 'active' : '' %>" title="PHP Obfuscator">
+                    <i class="ph ph-circle"></i>
+                    <span class="nav-text">PHP Obfuscator</span>
+                </a>
+            </div>
+        </div>
+
+        <a href="/tools/bypass-music" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'tool-bypass-music' ? 'active' : '' %>" title="Bypass Music">
+            <i class="ph ph-music-notes"></i>
+            <span class="nav-text">Bypass Music</span>
+        </a>
+
+        <div class="sidebar-divider"></div>
+        <a href="/privacy" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'privacy' ? 'active' : '' %>" title="Privacy Policy">
+            <i class="ph ph-shield-check"></i>
+            <span class="nav-text" data-i18n="nav.privacy">Privacy Policy</span>
+        </a>
+        <a href="/tos" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'tos' ? 'active' : '' %>" title="Terms of Service">
+            <i class="ph ph-file-text"></i>
+            <span class="nav-text" data-i18n="nav.tos">Terms of Service</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <% if (typeof user !== 'undefined' && user) { %>
+            <a href="/profile" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'settings' ? 'active' : '' %>" title="Pengaturan">
+                <i class="ph ph-gear"></i>
+                <span class="nav-text" data-i18n="nav.settings">Pengaturan</span>
+            </a>
+            <a href="/logout" class="nav-item nav-item-logout" title="Logout">
+                <i class="ph ph-sign-out"></i>
+                <span class="nav-text" data-i18n="nav.logout">Logout</span>
+            </a>
+        <% } else { %>
+            <a href="/login" class="nav-item" title="Login">
+                <i class="ph ph-sign-in"></i>
+                <span class="nav-text" data-i18n="nav.login">Login</span>
+            </a>
+        <% } %>
+    </div>
+</aside>
+
+<script>
+</script>
+
+<script src="https://tool.onedetermination.com/main/autoload.js"></script>
+<style>
+
+    #waifu-toggle { display: none !important; }
+
+    #waifu-tips { display: none !important; }
+
+    #waifu-tool { display: none !important; }
+
+    #waifu, #waifu *, #live2d, .nero-mascot-container, .nero-mascot-container * {
+        pointer-events: none !important;
+    }
+
+    <% if (typeof activePage !== 'undefined' && activePage !== 'dashboard') { %>
+
+    #waifu {
+        transition: transform .3s ease-in-out !important;
+    }
+    <% } %>
+</style>

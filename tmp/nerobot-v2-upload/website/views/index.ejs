@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nero Code - Dashboard</title>
+    <link rel="icon" href="/img/nero.webp" type="image/webp">
+    <link rel="preload" as="image" href="/img/developer.webp" fetchpriority="high">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+    <script defer src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script defer src="https://cdn.tailwindcss.com"></script>
+    <script>
+
+        document.documentElement.classList.remove('dark');
+</script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5865f2',
+                        darkText: '#1f2937',
+                        lightBg: '#ffffff',
+                        darkBg: '#222831',
+                        cardDark: '#2A2F38',
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+</script>
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        body {
+            -ms-overflow-style: none;
+
+            scrollbar-width: none;
+
+        }
+
+        @keyframes floatUpDown {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-18px);
+            }
+        }
+
+        .floating-hero {
+            animation: floatUpDown 3.5s ease-in-out infinite;
+            will-change: transform;
+        }
+    </style>
+</head>
+
+<body class="bg-white dark:bg-darkBg text-darkText dark:text-gray-200 transition-colors duration-300 select-none">
+
+    <header class="absolute top-0 left-0 w-full z-50 py-6 flex justify-center bg-transparent">
+        <div class="w-full max-w-7xl px-8 flex justify-between items-center">
+
+            <a href="/" class="text-2xl font-bold text-gray-900 dark:text-white tracking-wide">
+                Nero Code<span class="text-primary font-bold">.</span>
+            </a>
+
+            <div class="flex items-center gap-4 text-sm">
+
+                <div class="flex items-center gap-2">
+                    <a href="https://discord.gg/cHFv4UwP8" target="_blank" rel="noopener noreferrer"
+                        class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-gray-600 dark:text-gray-300 flex items-center justify-center focus:outline-none"
+                        title="Discord">
+                        <i class="ph ph-discord-logo text-2xl leading-none"></i>
+                    </a>
+                    <a href="https://www.tiktok.com/@didincode" target="_blank" rel="noopener noreferrer"
+                        class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-gray-600 dark:text-gray-300 flex items-center justify-center focus:outline-none"
+                        title="TikTok">
+                        <i class="ph ph-tiktok-logo text-2xl leading-none"></i>
+                    </a>
+
+                    <button id="themeToggle"
+                        class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none flex items-center justify-center"
+                        title="Ganti Tema">
+                        <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg"
+                            class="h-6 w-6 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                        <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg"
+                            class="h-6 w-6 text-gray-600 dark:text-gray-300 hidden" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </button>
+                </div>
+
+                <a href="/login"
+                    class="cursor-pointer bg-primary px-7 py-2.5 text-white rounded-xl font-semibold hover:opacity-90 transition-opacity ml-2">
+                    Masuk
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="w-full max-w-7xl mx-auto px-8 pt-40 pb-16 flex flex-col gap-24">
+
+        <div id="home" class="flex flex-col md:flex-row gap-8 justify-center items-center">
+            <div class="basis-1/2 flex flex-col gap-4 md:gap-6 items-center text-center md:text-left md:items-start">
+                <h1
+                    class="font-extrabold text-gray-900 dark:text-white text-5xl md:text-[64px] leading-tight tracking-tight">
+                    Nero Code <span class="text-primary">Dashboard</span>
+                </h1>
+                <div class="font-normal text-gray-500 dark:text-gray-400 text-base md:text-xl leading-relaxed max-w-xl">
+                    Kelola dan tingkatkan komunitas Discord Anda dengan sistem manajemen bot mutakhir, analitik langsung yang mendalam, dan arsitektur moderasi canggih.
+                </div>
+                <div class="flex gap-4 items-center mt-2">
+                    <a href="/login"
+                        class="px-8 py-3.5 rounded-xl bg-primary text-white cursor-pointer font-semibold tracking-wide hover:opacity-90 transition-opacity">
+                        Mulai Sekarang
+                    </a>
+                </div>
+            </div>
+            <div class="basis-1/2 w-full max-w-lg">
+                <img src="/img/developer.webp" width="960" height="640" alt="Ilustrasi developer sedang bekerja di depan laptop"
+                    class="w-full h-auto floating-hero drop-shadow-sm select-none" fetchpriority="high" decoding="async"
+                    draggable="false" />
+            </div>
+        </div>
+
+        <section id="servers" class="flex flex-col gap-5 w-full">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+
+                <div
+                    class="p-6 rounded-2xl bg-white dark:bg-cardDark border border-gray-100 dark:border-gray-800 transition-colors">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700/50 flex items-center justify-center text-xl text-primary mb-4">
+                        <i class="ph ph-clock"></i>
+                    </div>
+                    <div class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">99%</div>
+                    <div class="text-sm font-semibold text-gray-700 dark:text-gray-200 mt-1.5">Tingkat Aktif (Uptime)</div>
+                    <div class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Kluster ketersediaan tinggi</div>
+                </div>
+
+                <div
+                    class="p-6 rounded-2xl bg-white dark:bg-cardDark border border-gray-100 dark:border-gray-800 transition-colors">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700/50 flex items-center justify-center text-xl text-primary mb-4">
+                        <i class="ph ph-users"></i>
+                    </div>
+                    <div class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">
+                        <%= (stats.users> 1000) ? (stats.users/1000).toFixed(1) + 'K+' : stats.users %>
+                    </div>
+                    <div class="text-sm font-semibold text-gray-700 dark:text-gray-200 mt-1.5">Pengguna Dashboard</div>
+                    <div class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Pengelola terdaftar</div>
+                </div>
+
+                <div
+                    class="p-6 rounded-2xl bg-white dark:bg-cardDark border border-gray-100 dark:border-gray-800 transition-colors">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700/50 flex items-center justify-center text-xl text-primary mb-4">
+                        <i class="ph ph-hard-drives"></i>
+                    </div>
+                    <div class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">
+                        <%= stats.servers %>
+                    </div>
+                    <div class="text-sm font-semibold text-gray-700 dark:text-gray-200 mt-1.5">Server Discord</div>
+                    <div class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Server komunitas aktif</div>
+                </div>
+
+                <div
+                    class="p-6 rounded-2xl bg-white dark:bg-cardDark border border-gray-100 dark:border-gray-800 transition-colors">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700/50 flex items-center justify-center text-xl text-primary mb-4">
+                        <i class="ph ph-terminal-window"></i>
+                    </div>
+                    <div class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">
+                        <%= stats.commands %>
+                    </div>
+                    <div class="text-sm font-semibold text-gray-700 dark:text-gray-200 mt-1.5">Perintah Bot</div>
+                    <div class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Modul slash &amp; prefix</div>
+                </div>
+
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full">
+
+                <div
+                    class="p-8 md:p-9 rounded-2xl bg-white dark:bg-cardDark border border-gray-100 dark:border-gray-800 transition-colors flex flex-col justify-between">
+                    <div>
+                        <div
+                            class="w-11 h-11 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700/50 text-primary flex items-center justify-center text-2xl mb-5">
+                            <i class="ph ph-cpu"></i>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+                            Arsitektur Canggih
+                        </h3>
+                        <p
+                            class="text-gray-500 dark:text-gray-400 text-sm md:text-base font-normal mt-2.5 leading-relaxed">
+                            Nero Code dirancang secara teliti untuk menghadirkan integrasi bot Discord yang stabil, skalabel, dan sangat cepat. Nikmati pemantauan latensi real-time, caching perintah dinamis, serta pengelolaan database yang lancar.
+                        </p>
+                    </div>
+
+                    <div
+                        class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-medium text-gray-600 dark:text-gray-300">
+                        <div class="flex items-center gap-2">
+                            <i class="ph ph-check text-sm text-primary font-bold"></i>
+                            <span>Koneksi WebSocket Real-Time</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="ph ph-check text-sm text-primary font-bold"></i>
+                            <span>Siap Dynamic Sharding</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="ph ph-check text-sm text-primary font-bold"></i>
+                            <span>Cache SQLite Bebas Lag</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="ph ph-check text-sm text-primary font-bold"></i>
+                            <span>Diagnostik Sistem Berkelanjutan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="p-8 md:p-9 rounded-2xl bg-white dark:bg-cardDark border border-gray-100 dark:border-gray-800 transition-colors flex flex-col justify-between">
+                    <div>
+                        <div
+                            class="w-11 h-11 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700/50 text-primary flex items-center justify-center text-2xl mb-5">
+                            <i class="ph ph-sliders-horizontal"></i>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+                            Panel Kontrol Intuitif
+                        </h3>
+                        <p
+                            class="text-gray-500 dark:text-gray-400 text-sm md:text-base font-normal mt-2.5 leading-relaxed">
+                            Pegang kendali penuh atas server Anda melalui web dashboard modern. Konfigurasi pengaturan ekonomi secara instan, kelola aturan moderasi otomatis yang ketat, dan sesuaikan respons bot tanpa perlu menulis kode.
+                        </p>
+                    </div>
+
+                    <div
+                        class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-medium text-gray-600 dark:text-gray-300">
+                        <div class="flex items-center gap-2">
+                            <i class="ph ph-check text-sm text-primary font-bold"></i>
+                            <span>Kustomisasi Peran Granular</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="ph ph-check text-sm text-primary font-bold"></i>
+                            <span>Sistem Auto-Mod Otomatis</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="ph ph-check text-sm text-primary font-bold"></i>
+                            <span>Wawasan Anggota Langsung</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="ph ph-check text-sm text-primary font-bold"></i>
+                            <span>Pengaktifan Modul Sekali Klik</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="w-full bg-[#0a0a0c] text-gray-300 pt-16 pb-8 border-t border-white/5 transition-colors duration-300">
+        <div class="w-full max-w-7xl mx-auto px-6 md:px-8">
+
+            <div class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-12 gap-10 md:gap-8 pb-12">
+
+                <div class="lg:col-span-6 flex flex-col gap-4">
+                    <div class="text-2xl font-bold text-white tracking-wide">
+                        Nero Code<span class="text-primary font-bold">.</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed max-w-md">
+                        Memberdayakan komunitas Discord Anda dengan sistem manajemen bot mutakhir, analitik langsung yang mendalam, dan arsitektur moderasi canggih.
+                    </p>
+                    <div class="mt-2">
+                        <p class="text-xs text-gray-500 font-medium mb-1.5">Untuk keperluan bisnis &amp; kerja sama:
+                        </p>
+                        <a href="mailto:suport@didincode.my.id"
+                            class="inline-flex items-center gap-2 text-sm text-gray-300 hover:text-primary transition-colors">
+                            <i class="ph ph-envelope-simple text-base text-gray-400"></i>
+                            <span>suport@didincode.my.id</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <h3 class="text-xs font-bold text-white tracking-widest uppercase mb-2">JELAJAHI</h3>
+                    <div class="w-8 h-[2px] bg-primary mb-5"></div>
+                    <ul class="flex flex-col gap-3 text-sm text-gray-400 font-normal">
+                        <li><a href="/login" class="hover:text-primary transition-colors">Dashboard</a></li>
+                        <li><a href="#servers" class="hover:text-primary transition-colors">Statistik Bot</a></li>
+                        <li><a href="/donate" class="hover:text-primary transition-colors">Donasi &amp; Dukungan</a></li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <h3 class="text-xs font-bold text-white tracking-widest uppercase mb-2">INFORMASI</h3>
+                    <div class="w-8 h-[2px] bg-primary mb-5"></div>
+                    <ul class="flex flex-col gap-3 text-sm text-gray-400 font-normal">
+                        <li><a href="/tos" class="hover:text-primary transition-colors">Ketentuan Layanan</a></li>
+                        <li><a href="/privacy" class="hover:text-primary transition-colors">Kebijakan Privasi</a></li>
+                        <li><a href="https://discord.gg/cHFv4UwP8" target="_blank" rel="noopener noreferrer"
+                                class="hover:text-primary transition-colors">Dukungan Discord</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div
+                class="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
+                <div>
+                    © 2026 Didin Code. Hak cipta dilindungi undang-undang.
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span>Dibuat Dengan</span>
+                    <span class="text-red-500">❤️</span>
+                    <span>Oleh <span class="text-primary font-semibold">Didin Code</span></span>
+                </div>
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        const html = document.documentElement;
+        const moonIcon = document.getElementById('moonIcon');
+        const sunIcon = document.getElementById('sunIcon');
+        const themeToggle = document.getElementById('themeToggle');
+
+        html.classList.remove('dark');
+        if (moonIcon) moonIcon.classList.remove('hidden');
+        if (sunIcon) sunIcon.classList.add('hidden');
+        localStorage.setItem('theme', 'light');
+
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                html.classList.toggle('dark');
+                const isDark = html.classList.contains('dark');
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+
+                if (isDark) {
+                    if (moonIcon) moonIcon.classList.add('hidden');
+                    if (sunIcon) sunIcon.classList.remove('hidden');
+                } else {
+                    if (sunIcon) sunIcon.classList.add('hidden');
+                    if (moonIcon) moonIcon.classList.remove('hidden');
+                }
+            });
+        }
+</script>
+    <script src="/js/bg-music.js"></script>
+</body>
+
+</html>

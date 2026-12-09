@@ -1,0 +1,7 @@
+allowBuilds:
+  bcrypt: true
+  canvas: true
+  ffmpeg-static: true
+  node_extra_ca_certs_mozilla_bundle: true
+  protobufjs: true
+  sqlite3: true

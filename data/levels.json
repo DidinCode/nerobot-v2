@@ -1,0 +1,46 @@
+{
+  "guilds": {
+    "500000000000000001": {
+      "100000000000000001": {
+        "xp": 210,
+        "messages": 0,
+        "voiceSeconds": 0,
+        "lastDailyAt": 0,
+        "dailyStreak": 0,
+        "username": "DidinPedia",
+        "avatar": ""
+      }
+    },
+    "1514558105776689252": {
+      "1475873056613204179": {
+        "xp": 62,
+        "messages": 3,
+        "voiceSeconds": 0,
+        "lastDailyAt": 0,
+        "dailyStreak": 0,
+        "username": "didincode",
+        "avatar": "https://cdn.discordapp.com/avatars/1475873056613204179/defc72604076d1ca8d34a603a4ca84bd.png?size=256"
+      }
+    }
+  },
+  "global": {
+    "100000000000000001": {
+      "xp": 210,
+      "messages": 0,
+      "voiceSeconds": 0,
+      "lastDailyAt": 1796823954310,
+      "dailyStreak": 1,
+      "username": "DidinPedia",
+      "avatar": ""
+    },
+    "1475873056613204179": {
+      "xp": 62,
+      "messages": 3,
+      "voiceSeconds": 0,
+      "lastDailyAt": 0,
+      "dailyStreak": 0,
+      "username": "didincode",
+      "avatar": "https://cdn.discordapp.com/avatars/1475873056613204179/defc72604076d1ca8d34a603a4ca84bd.png?size=256"
+    }
+  }
+}

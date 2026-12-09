@@ -1,0 +1,36 @@
+{
+  "users": {
+    "100000000000000001": {
+      "coins": 1113,
+      "inventory": {},
+      "stats": {
+        "fishCaught": 1,
+        "huntCount": 1,
+        "slotSpins": 1,
+        "slotWins": 1,
+        "giftsSent": 1,
+        "totalEarned": 1263
+      },
+      "cooldowns": {
+        "lastFish": 1796823954412,
+        "lastHunt": 1796823954574
+      }
+    },
+    "100000000000000002": {
+      "coins": 300,
+      "inventory": {},
+      "stats": {
+        "fishCaught": 0,
+        "huntCount": 0,
+        "slotSpins": 0,
+        "slotWins": 0,
+        "giftsSent": 0,
+        "totalEarned": 250
+      },
+      "cooldowns": {
+        "lastFish": 0,
+        "lastHunt": 0
+      }
+    }
+  }
+}

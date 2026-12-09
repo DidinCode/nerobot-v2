@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donasi & Dukungan - Nero Bot</title>
+    <link rel="icon" type="image/png" href="/img/nero.png">
+    <link rel="stylesheet" href="/css/style.css?v=<%= Date.now() %>">
+    <script src="/js/theme.js"></script>
+    <script src="/js/i18n.js?v=<%= Date.now() %>"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <div class="layout-wrapper">
+        <div class="app-shell animate-fade-in">
+            <%- include('sidebar', { activePage: 'donate', user: typeof user !== 'undefined' ? user : null }) %>
+
+            <main class="workspace">
+
+                <header class="topbar">
+                    <div class="topbar-left">
+                        <button id="topbar-sidebar-toggle" class="action-icon-btn" title="Buka / Tutup Sidebar">
+                            <i class="ph ph-list"></i>
+                        </button>
+                        <div class="topbar-brand-title">
+                            <span>Donasi & Dukungan</span>
+                        </div>
+                    </div>
+
+                    <div class="topbar-right">
+                        <div class="topbar-actions">
+                            <button id="topbar-lang-btn" class="action-icon-btn lang-pill-btn"  title="Ganti Bahasa (ID / EN)">
+                                <i class="ph ph-translate"></i>
+                                <span id="topbar-lang-badge" style="font-size: 11px; font-weight: 800; margin-left: 2px;">ID</span>
+                            </button>
+                            <button id="theme-toggle" class="action-icon-btn" title="Toggle Tema">
+                                <i class="ph ph-moon"></i>
+                            </button>
+                            <a href="https://discord.com" target="_blank" class="action-icon-btn" title="Discord">
+                                <i class="ph ph-discord-logo"></i>
+                            </a>
+                            <% if (typeof user !== 'undefined' && user) { %>
+                                <a href="/profile" class="user-avatar-btn" title="Profil Anda">
+                                    <img src="<%= user.avatarUrl || 'https://api.dicebear.com/7.x/bottts/svg?seed=' + user.username %>" alt="User Avatar">
+                                </a>
+                            <% } else { %>
+                                <a href="/login" class="btn btn-primary" style="height: 36px; padding: 0 14px; font-size: 13px;">
+                                    <i class="ph ph-sign-in"></i> Login
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </header>
+
+                <section class="page-greeting" style="padding: 24px 32px; width: 100%; box-sizing: border-box;">
+                    <div class="greeting-text">
+                        <h1>Dukung Perkembangan Nero Bot</h1>
+                        <p>Setiap donasi dari kalian sangat membantu biaya operasional server dan pengembangan fitur-fitur baru!</p>
+                    </div>
+                </section>
+
+                <div style="padding: 0 32px 32px 32px; width: 100%; box-sizing: border-box;">
+                    <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px;">
+
+                        <div style="grid-column: span 7;">
+
+                            <div class="compact-metric-card" style="padding: 24px;" id="donateFormCard">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                                    <h3 style="font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+                                        <i class="ph ph-info" style="color: #3B82F6;"></i> Tutorial Cara Pembayaran QRIS
+                                    </h3>
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 24px;">
+                                    <div style="display: flex; gap: 10px;">
+                                        <span style="width: 22px; height: 22px; border-radius: 50%; background: #EBF1FD; color: #1E3A8A; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px;">1</span>
+                                        <div><strong>Pilih atau Masukkan Nominal Donasi</strong> yang Anda inginkan (minimal Rp 1.000).</div>
+                                    </div>
+                                    <div style="display: flex; gap: 10px;">
+                                        <span style="width: 22px; height: 22px; border-radius: 50%; background: #EBF1FD; color: #1E3A8A; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px;">2</span>
+                                        <div>Sistem akan membuat <strong>QRIS Dinamis</strong> dengan <strong>kode unik acak (&lt; 500 perak)</strong> agar transfer terbaca otomatis.</div>
+                                    </div>
+                                    <div style="display: flex; gap: 10px;">
+                                        <span style="width: 22px; height: 22px; border-radius: 50%; background: #EBF1FD; color: #1E3A8A; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px;">3</span>
+                                        <div>Buka aplikasi e-Wallet atau M-Banking Anda (<strong>GoPay, OVO, Dana, ShopeePay, BCA, Livin', LinkAja</strong>, dll) lalu scan QRIS yang muncul.</div>
+                                    </div>
+                                    <div style="display: flex; gap: 10px;">
+                                        <span style="width: 22px; height: 22px; border-radius: 50%; background: #EBF1FD; color: #1E3A8A; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px;">4</span>
+                                        <div>Selesaikan pembayaran sebelum <strong>waktu mundur 10 menit</strong> habis. Status akan dicek otomatis secara realtime!</div>
+                                    </div>
+                                </div>
+
+                                <div style="height: 1px; background: var(--border-subtle); margin-bottom: 24px;"></div>
+
+                                <div style="background: rgba(88, 101, 242, 0.05); border: 1.5px solid rgba(88, 101, 242, 0.25); border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 20px;">
+                                    <div style="margin-bottom: 4px;">
+                                        <strong style="font-size: 13.5px; color: #5865F2;">PROMO DEVELOPER: DONASI MINIMAL RP 5.000 = UNLIMITED API 1 BULAN!</strong>
+                                    </div>
+                                    <div style="font-size: 12.5px; color: var(--text-muted); line-height: 1.5;">
+                                        Cukup donasi minimal <strong>Rp 5.000 (5K)</strong>, API Key akun Anda otomatis di-upgrade menjadi <strong>UNLIMITED HIT selama 30 Hari penuh</strong>! Kuota aktif secara otomatis seketika setelah pembayaran QRIS sukses terverifikasi.
+                                    </div>
+                                    <% if (typeof user !== 'undefined' && user) { %>
+                                        <div style="margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; background: rgba(16, 185, 129, 0.12); color: #047857; padding: 4px 10px; border-radius: 99px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.2);">
+                                            <i class="ph ph-check-circle"></i> Akun Terhubung: @<%= user.username %> (Unlimited akan langsung aktif ke akun ini)
+                                        </div>
+                                    <% } else { %>
+                                        <div style="margin-top: 10px; font-size: 11.5px; color: #B45309; background: rgba(245, 158, 11, 0.12); padding: 5px 12px; border-radius: var(--radius-xs); display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(245, 158, 11, 0.2);">
+                                            <i class="ph ph-info"></i> Ingin dapat Unlimited API? Silakan <a href="/login" style="font-weight: 800; color: #B45309; text-decoration: underline;">Login Terlebih Dahulu</a> atau isi nama/Discord ID akun di formulir bawah ini.
+                                        </div>
+                                    <% } %>
+                                </div>
+
+                                <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                                    <i class="ph ph-wallet" style="color: #10B981;"></i> Masukkan Data Donasi
+                                </h3>
+
+                                <div style="margin-bottom: 16px;">
+                                    <label style="display: block; font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px;">PILIH NOMINAL CEPAT</label>
+                                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                                        <button type="button" class="preset-amount-btn" data-amount="1000">Rp 1.000</button>
+                                        <button type="button" class="preset-amount-btn active" data-amount="5000">Rp 5.000</button>
+                                        <button type="button" class="preset-amount-btn" data-amount="10000">Rp 10.000</button>
+                                        <button type="button" class="preset-amount-btn" data-amount="25000">Rp 25.000</button>
+                                        <button type="button" class="preset-amount-btn" data-amount="50000">Rp 50.000</button>
+                                        <button type="button" class="preset-amount-btn" data-amount="100000">Rp 100.000</button>
+                                    </div>
+                                </div>
+
+                                <div style="margin-bottom: 16px;">
+                                    <label for="customAmount" style="display: block; font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px;">NOMINAL CUSTOM (RP)</label>
+                                    <div style="position: relative;">
+                                        <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--text-muted);">Rp</span>
+                                        <input type="number" id="customAmount" min="1000" step="500" value="5000"
+                                               style="width: 100%; height: 44px; padding: 0 14px 0 42px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--bg); font-weight: 800; font-size: 16px;">
+                                    </div>
+                                    <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Minimal donasi adalah Rp 1.000.</span>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                                    <div>
+                                        <label for="donorName" style="display: block; font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px;">NAMA DONATUR (OPSIONAL)</label>
+                                        <input type="text" id="donorName" placeholder="Contoh: Budi Santoso / Anonim" value="<%= (typeof user !== 'undefined' && user) ? user.username : '' %>"
+                                               style="width: 100%; height: 40px; padding: 0 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--bg); font-size: 13.5px;">
+                                    </div>
+                                    <div>
+                                        <label for="donorMessage" style="display: block; font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px;">PESAN / KATA-KATA</label>
+                                        <input type="text" id="donorMessage" placeholder="Pesan semangat untuk bot..."
+                                               style="width: 100%; height: 40px; padding: 0 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--bg); font-size: 13.5px;">
+                                    </div>
+                                </div>
+
+                                <% if (typeof user === 'undefined' || !user) { %>
+                                    <div style="margin-bottom: 20px;">
+                                        <label for="linkedUser" style="display: block; font-size: 12.5px; font-weight: 700; color: #5865F2; margin-bottom: 6px;">
+                                            <i class="ph ph-link"></i> HUBUNGKAN AKUN UNTUK UNLIMITED API (OPSIONAL)
+                                        </label>
+                                        <input type="text" id="linkedUser" placeholder="Masukkan Discord ID / Username Akun Web Anda"
+                                               style="width: 100%; height: 40px; padding: 0 12px; border-radius: var(--radius-sm); border: 1.5px solid #5865F2; background: var(--bg); font-size: 13px;">
+                                        <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">
+                                            Jika donasi minimal Rp 5.000, akun ini akan otomatis mendapatkan Unlimited API selama 30 hari penuh!
+                                        </span>
+                                    </div>
+                                <% } %>
+
+                                <button type="button" id="btnSubmitDonate" class="btn btn-primary"
+                                        style="width: 100%; height: 46px; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #EF4444; border-color: #DC2626; color: #FFFFFF;">
+                                    <i class="ph ph-qr-code"></i> Buat QRIS Pembayaran Sekarang
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <div style="grid-column: span 5;">
+
+                            <div class="compact-metric-card" id="qrisPlaceholder" style="padding: 40px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 480px;">
+                                <div style="width: 72px; height: 72px; border-radius: 50%; background: var(--bg-subtle); display: flex; align-items: center; justify-content: center; font-size: 36px; color: var(--text-muted); margin-bottom: 16px;">
+                                    <i class="ph ph-qr-code"></i>
+                                </div>
+                                <h4 style="font-size: 16px; font-weight: 800; margin-bottom: 6px;">Menunggu Data Donasi</h4>
+                                <p style="font-size: 13px; color: var(--text-muted); max-width: 260px; line-height: 1.45;">
+                                    Pilih nominal di formulir sebelah kiri dan klik <strong>Buat QRIS</strong> untuk memunculkan kode bayar dinamis.
+                                </p>
+                            </div>
+
+                            <div class="compact-metric-card" id="qrisActiveBox" style="padding: 24px; display: none; text-align: center;">
+
+                                <div style="background: var(--bg-subtle); border: 1px solid var(--border-subtle); padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+                                    <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted);">
+                                        <i class="ph ph-timer" style="font-size: 16px; color: #EF4444;"></i> Sisa Waktu Bayar:
+                                    </div>
+                                    <div id="countdownTimer" style="font-family: 'Space Grotesk', monospace; font-size: 20px; font-weight: 900; color: #EF4444;">
+                                        10:00
+                                    </div>
+                                </div>
+
+                                <div style="margin-bottom: 14px;">
+                                    <span class="badge badge-warning" id="paymentStatusBadge" style="padding: 5px 12px; font-size: 12px; font-weight: 700;">
+                                        <span class="status-dot" style="background: #F59E0B;"></span> Menunggu Pembayaran...
+                                    </span>
+                                </div>
+
+                                <div style="position: relative; width: 220px; height: 220px; margin: 0 auto 16px auto; background: #FFFFFF; padding: 10px; border-radius: var(--radius-md); border: 2px solid var(--border); box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: center;" id="qrImageWrapper">
+                                    <img id="qrisImage" src="" alt="QRIS Dinamis" style="width: 100%; height: 100%; object-fit: contain;">
+
+                                    <div id="expiredOverlay" style="display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(2px); border-radius: var(--radius-md); color: #FFFFFF; flex-direction: column; align-items: center; justify-content: center; padding: 12px;">
+                                        <i class="ph ph-clock-countdown" style="font-size: 36px; color: #F87171; margin-bottom: 8px;"></i>
+                                        <div style="font-size: 14px; font-weight: 800;">WAKTU HABIS</div>
+                                        <div style="font-size: 11px; opacity: 0.85; margin-top: 4px;">Silakan buat QRIS baru.</div>
+                                    </div>
+                                </div>
+
+                                <div style="background: var(--bg); border: 1.5px dashed var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 16px; text-align: left;">
+                                    <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">
+                                        <span>Nominal Pokok:</span>
+                                        <span id="dispBaseAmount">Rp 5.000</span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; font-size: 12px; color: #10B981; font-weight: 700; margin-bottom: 6px;">
+                                        <span>Kode Unik Dinamis:</span>
+                                        <span id="dispUniqueCode">+Rp 285</span>
+                                    </div>
+                                    <div style="height: 1px; background: var(--border-subtle); margin: 6px 0;"></div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <span style="font-size: 13px; font-weight: 800;">TOTAL TRANSFER:</span>
+                                        <span id="dispFinalAmount" style="font-size: 18px; font-weight: 900; color: #2563EB;">Rp 5.285</span>
+                                    </div>
+                                    <div style="font-size: 10.5px; color: var(--text-muted); margin-top: 6px; display: flex; align-items: center; gap: 4px;">
+                                        <i class="ph ph-warning-circle" style="color: #F59E0B; font-size: 14px; flex-shrink: 0;"></i>
+                                        <span>Transfer harus <strong>PERSIS</strong> sesuai total di atas agar sistem mendeteksi secara otomatis!</span>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; flex-direction: column; gap: 8px;">
+                                    <button type="button" id="btnManualCheck" class="btn btn-primary" style="width: 100%; height: 42px; font-weight: 800; font-size: 13.5px; display: flex; align-items: center; justify-content: center; gap: 6px; background: #5865F2; border-color: #4752C4; color: #FFFFFF;">
+                                        <i class="ph ph-arrows-clockwise" id="checkIcon"></i> Cek Status Pembayaran
+                                    </button>
+                                    <button type="button" id="btnCancelOrder" class="btn" style="width: 100%; height: 36px; font-size: 12.5px; background: transparent; border: 1px solid var(--border-subtle); color: var(--text-muted);">
+                                        Ganti Nominal / Batalkan
+                                    </button>
+                                </div>
+
+                                <div id="successCard" style="display: none; margin-top: 16px; background: rgba(16, 185, 129, 0.08); border: 1.5px solid #10B981; border-radius: var(--radius-sm); padding: 18px; text-align: center;">
+                                    <div style="font-size: 36px; margin-bottom: 6px; color: #10B981;">
+                                        <i class="ph-fill ph-check-circle"></i>
+                                    </div>
+                                    <h4 style="font-size: 16px; font-weight: 900; color: #065F46; margin-bottom: 4px;">PEMBAYARAN BERHASIL!</h4>
+                                    <p style="font-size: 12.5px; color: #047857; line-height: 1.45;">
+                                        Terima kasih banyak atas donasi dan kebaikan Anda! Dukungan Anda sangat berarti untuk kemajuan Nero Bot.
+                                    </p>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <style>
+        .preset-amount-btn {
+            height: 40px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+            box-shadow: none !important;
+            transform: none !important;
+            outline: none;
+        }
+        .preset-amount-btn:hover {
+            border-color: #5865F2;
+            background: var(--bg-subtle);
+            box-shadow: none !important;
+            transform: none !important;
+        }
+        .preset-amount-btn:active {
+            box-shadow: none !important;
+            transform: none !important;
+        }
+        .preset-amount-btn.active {
+            background: rgba(88, 101, 242, 0.08);
+            border: 1.5px solid #5865F2;
+            color: #5865F2;
+            font-weight: 700;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+        [data-theme="dark"] .preset-amount-btn.active {
+            background: rgba(88, 101, 242, 0.18);
+            border-color: #5865F2;
+            color: #818CF8;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const presetBtns = document.querySelectorAll('.preset-amount-btn');
+            const customAmountInput = document.getElementById('customAmount');
+            const donorNameInput = document.getElementById('donorName');
+            const donorMessageInput = document.getElementById('donorMessage');
+            const btnSubmit = document.getElementById('btnSubmitDonate');
+
+            const placeholder = document.getElementById('qrisPlaceholder');
+            const activeBox = document.getElementById('qrisActiveBox');
+            const qrisImg = document.getElementById('qrisImage');
+            const expiredOverlay = document.getElementById('expiredOverlay');
+            const timerEl = document.getElementById('countdownTimer');
+            const statusBadge = document.getElementById('paymentStatusBadge');
+            const successCard = document.getElementById('successCard');
+
+            const dispBase = document.getElementById('dispBaseAmount');
+            const dispUnique = document.getElementById('dispUniqueCode');
+            const dispFinal = document.getElementById('dispFinalAmount');
+
+            const btnManualCheck = document.getElementById('btnManualCheck');
+            const btnCancel = document.getElementById('btnCancelOrder');
+            const checkIcon = document.getElementById('checkIcon');
+
+            let currentOrderId = null;
+            let timerInterval = null;
+            let pollingInterval = null;
+            let remainingSeconds = 600;
+            let isPaid = false;
+
+            presetBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    presetBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    customAmountInput.value = btn.dataset.amount;
+                });
+            });
+
+            customAmountInput.addEventListener('input', () => {
+                const val = customAmountInput.value;
+                presetBtns.forEach(b => {
+                    if (b.dataset.amount === val) b.classList.add('active');
+                    else b.classList.remove('active');
+                });
+            });
+
+            [customAmountInput, donorNameInput, donorMessageInput].forEach(el => {
+                el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        btnSubmit.click();
+                    }
+                });
+            });
+
+            btnSubmit.addEventListener('click', async () => {
+                const amount = parseInt(customAmountInput.value);
+                if (isNaN(amount) || amount < 1000) {
+                    alert('Minimal nominal donasi adalah Rp 1.000');
+                    return;
+                }
+
+                btnSubmit.disabled = true;
+                btnSubmit.innerHTML = '<i class="ph ph-spinner animate-spin"></i> Menghubungkan ke Gateway...';
+
+                try {
+                    const linkedUserEl = document.getElementById('linkedUser');
+                    const linkedUser = linkedUserEl ? linkedUserEl.value.trim() : '';
+
+                    const res = await fetch('/api/donate/create', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            amount,
+                            donorName: donorNameInput.value.trim(),
+                            donorMessage: donorMessageInput.value.trim(),
+                            linkedUser
+                        })
+                    });
+
+                    const data = await res.json();
+                    if (!data.success) {
+                        alert(data.error || 'Gagal membuat QRIS pembayaran.');
+                        btnSubmit.disabled = false;
+                        btnSubmit.innerHTML = '<i class="ph ph-qr-code"></i> Buat QRIS Pembayaran Sekarang';
+                        return;
+                    }
+
+                    currentOrderId = data.orderId;
+                    remainingSeconds = data.timeoutSeconds || 600;
+                    isPaid = false;
+
+                    dispBase.textContent = 'Rp ' + data.baseAmount.toLocaleString('id-ID');
+                    dispUnique.textContent = '+Rp ' + data.uniqueCode.toLocaleString('id-ID');
+                    dispFinal.textContent = 'Rp ' + data.finalAmount.toLocaleString('id-ID');
+
+                    qrisImg.src = '/api/donate/qr-image/' + data.orderId;
+                    expiredOverlay.style.display = 'none';
+                    successCard.style.display = 'none';
+
+                    placeholder.style.display = 'none';
+                    activeBox.style.display = 'block';
+
+                    startTimer();
+                    startPolling();
+
+                } catch (err) {
+                    console.error('Donate error:', err);
+                    alert('Terjadi kesalahan jaringan.');
+                } finally {
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = '<i class="ph ph-qr-code"></i> Buat QRIS Pembayaran Sekarang';
+                }
+            });
+
+            function startTimer() {
+                clearInterval(timerInterval);
+                updateTimerDisplay();
+
+                timerInterval = setInterval(() => {
+                    remainingSeconds--;
+                    updateTimerDisplay();
+
+                    if (remainingSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        clearInterval(pollingInterval);
+                        handleExpired();
+                    }
+                }, 1000);
+            }
+
+            function updateTimerDisplay() {
+                const mins = Math.floor(remainingSeconds / 60);
+                const secs = remainingSeconds % 60;
+                timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            function handleExpired() {
+                if (isPaid) return;
+                expiredOverlay.style.display = 'flex';
+                statusBadge.className = 'badge badge-error';
+                statusBadge.innerHTML = '<span class="status-dot" style="background: #EF4444;"></span> Waktu Pembayaran Habis';
+            }
+
+            function startPolling() {
+                clearInterval(pollingInterval);
+                pollingInterval = setInterval(async () => {
+                    if (isPaid || !currentOrderId) return;
+                    await checkPaymentStatus(true);
+                }, 4000);
+            }
+
+            async function checkPaymentStatus(isAuto = false) {
+                if (!currentOrderId || isPaid) return;
+
+                if (!isAuto) {
+                    checkIcon.classList.add('animate-spin');
+                    btnManualCheck.disabled = true;
+                }
+
+                try {
+                    const res = await fetch(`/api/donate/check/${currentOrderId}`);
+                    const data = await res.json();
+
+                    if (data.success && data.status === 'PAID') {
+                        isPaid = true;
+                        clearInterval(timerInterval);
+                        clearInterval(pollingInterval);
+
+                        statusBadge.className = 'badge badge-online';
+                        statusBadge.innerHTML = '<span style="display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-check-circle"></i> Pembayaran Berhasil Terverifikasi</span>';
+
+                        if (data.unlimitedGranted) {
+                            successCard.style.background = 'rgba(88, 101, 242, 0.05)';
+                            successCard.style.borderColor = 'rgba(88, 101, 242, 0.3)';
+                            const formattedUntil = data.unlimitedUntil ? new Date(data.unlimitedUntil).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '30 Hari';
+                            successCard.innerHTML = `
+                                <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(88, 101, 242, 0.12); color: #5865F2; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 10px auto;">
+                                    <i class="ph-fill ph-seal-check"></i>
+                                </div>
+                                <h4 style="font-size: 16.5px; font-weight: 800; color: #5865F2; margin-bottom: 6px;">PEMBAYARAN SUKSES & API UNLIMITED AKTIF!</h4>
+                                <p style="font-size: 13px; color: var(--text); line-height: 1.5; margin-bottom: 14px;">
+                                    Terima kasih banyak atas donasi Anda! Akun <strong>@${data.username || 'Anda'}</strong> telah berhasil di-upgrade ke <strong>API Key UNLIMITED selama 1 Bulan</strong> (berlaku hingga ${formattedUntil}). Kuota sekarang bebas tanpa batas hit!
+                                </p>
+                                <a href="/profile" class="btn btn-primary" style="height: 38px; padding: 0 18px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: #5865F2; border-color: #4752C4; color: #fff; text-decoration: none;">
+                                    <i class="ph ph-key"></i> Buka Profil & API Key
+                                </a>
+                            `;
+                        } else {
+                            successCard.innerHTML = `
+                                <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(16, 185, 129, 0.12); color: #059669; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 10px auto;">
+                                    <i class="ph-fill ph-check-circle"></i>
+                                </div>
+                                <h4 style="font-size: 16px; font-weight: 800; color: #171717; margin-bottom: 4px;">PEMBAYARAN BERHASIL!</h4>
+                                <p style="font-size: 12.5px; color: #171717; line-height: 1.45;">
+                                    Terima kasih banyak atas donasi dan kebaikan Anda! Dukungan Anda sangat berarti untuk kemajuan Nero Bot.
+                                </p>
+                            `;
+                        }
+
+                        successCard.style.display = 'block';
+                        btnManualCheck.style.display = 'none';
+
+                        if (typeof confetti === 'function') {
+                            confetti({
+                                particleCount: 120,
+                                spread: 80,
+                                origin: { y: 0.6 }
+                            });
+                        }
+                    } else if (!isAuto) {
+                        alert('Pembayaran belum masuk atau masih pending. Pastikan nominal transfer sesuai!');
+                    }
+                } catch (err) {
+                    console.error('Check status error:', err);
+                } finally {
+                    if (!isAuto) {
+                        checkIcon.classList.remove('animate-spin');
+                        btnManualCheck.disabled = false;
+                    }
+                }
+            }
+
+            btnManualCheck.addEventListener('click', () => {
+                checkPaymentStatus(false);
+            });
+
+            btnCancel.addEventListener('click', () => {
+                if (confirm('Batalkan transaksi ini dan kembali ke formulir?')) {
+                    clearInterval(timerInterval);
+                    clearInterval(pollingInterval);
+                    currentOrderId = null;
+                    activeBox.style.display = 'none';
+                    placeholder.style.display = 'flex';
+                }
+            });
+        });
+</script>
+</body>
+</html>

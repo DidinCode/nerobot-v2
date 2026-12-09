@@ -1,0 +1,12 @@
+{
+  "verifiedUsers": [],
+  "verifiedGuilds": [],
+  "paidUsers": [],
+  "paidGuilds": [],
+  "pendingPayments": {
+    "1557058292184780903": {
+      "amount": 3000,
+      "createdAt": "2026-10-07T01:47:00.372Z"
+    }
+  }
+}

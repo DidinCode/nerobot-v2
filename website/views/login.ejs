@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nero Bot - Login</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/theme.js"></script>
+    <script src="/js/bg-music.js"></script>
+    <style>
+        .login-top-bar {
+            position: absolute;
+            top: 24px;
+            right: 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-page-container">
+        <div class="login-top-bar">
+            <button id="theme-toggle" class="action-icon-btn" title="Toggle Theme">
+                <i class="ph ph-moon"></i>
+            </button>
+            <a href="https://discord.com" target="_blank" class="action-icon-btn" title="Discord Community">
+                <i class="ph ph-discord-logo"></i>
+            </a>
+        </div>
+
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <img src="/img/nero.png" alt="Nero Bot Logo" onerror="this.src='/assets/nero.png'">
+                </div>
+                <h2>Nero Platform</h2>
+                <p>Silakan login untuk mengakses Dashboard, Server Discord, Tools Web, & REST API</p>
+            </div>
+
+            <% if (error) { %>
+                <div class="alert alert-danger"><%= error %></div>
+            <% } %>
+
+            <form action="/login" method="POST">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" class="form-control" required autocomplete="off" placeholder="Masukkan username admin / user">
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" class="form-control" required placeholder="Masukkan password Anda">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 12px; height: 44px; font-size: 14px; font-weight: 700; background-color: #5865F2; border: 1px solid #4752C4;">
+                    Masuk ke Akun Anda <i class="ph ph-arrow-right"></i>
+                </button>
+            </form>
+
+            <div style="display: flex; align-items: center; margin: 20px 0;">
+                <div style="flex: 1; height: 1px; background: var(--border-subtle);"></div>
+                <div style="padding: 0 10px; color: var(--text-muted); font-size: 12px; font-weight: 600;">ATAU</div>
+                <div style="flex: 1; height: 1px; background: var(--border-subtle);"></div>
+            </div>
+
+            <a href="/auth/discord" class="btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background-color: #5865F2; color: #fff; height: 44px; font-size: 14px; text-decoration: none; border-radius: 8px; font-weight: 600;">
+                <i class="ph ph-discord-logo" style="font-size: 20px;"></i> Login lewat Discord
+            </a>
+
+            <div style="margin-top: 24px; text-align: center; border-top: 1px solid var(--border-subtle); padding-top: 16px;">
+                <p style="font-size: 12px; color: var(--text-muted);">
+                    Butuh bantuan atau akses akun? Hubungi bot owner di Discord.
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

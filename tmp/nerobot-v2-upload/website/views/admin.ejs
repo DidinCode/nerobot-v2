@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Hub - Nero Bot</title>
+    <link rel="stylesheet" href="/css/style.css?v=<%= Date.now() %>">
+    <script src="/js/theme.js"></script>
+    <script src="/js/i18n.js?v=<%= Date.now() %>"></script>
+</head>
+<body>
+    <div class="layout-wrapper">
+        <div class="app-shell animate-fade-in">
+            <%- include('sidebar', { activePage: 'admin' }) %>
+
+            <main class="workspace">
+                <header class="topbar">
+                    <div class="topbar-left">
+                        <button id="topbar-sidebar-toggle" class="action-icon-btn" title="Buka / Tutup Sidebar">
+                            <i class="ph ph-list"></i>
+                        </button>
+                        <div class="topbar-brand-title">
+                            <span data-i18n="admin.title">Admin Workspace</span>
+                        </div>
+                    </div>
+
+                    <div class="topbar-right">
+                        <div class="topbar-actions">
+                            <button id="topbar-lang-btn" class="action-icon-btn lang-pill-btn"  title="Ganti Bahasa (ID / EN)">
+                                <i class="ph ph-translate"></i>
+                                <span id="topbar-lang-badge" style="font-size: 11px; font-weight: 800; margin-left: 2px;">ID</span>
+                            </button>
+                            <button id="theme-toggle" class="action-icon-btn" title="Toggle Tema">
+                                <i class="ph ph-moon"></i>
+                            </button>
+                            <a href="<%= (typeof settings !== 'undefined' && settings.discordLink) ? settings.discordLink : 'https://discord.com' %>" target="_blank" class="action-icon-btn" title="Discord">
+                                <i class="ph ph-discord-logo"></i>
+                            </a>
+                            <a href="/profile" class="user-avatar-btn" title="Profil">
+                                <img src="<%= user.avatarUrl || 'https://api.dicebear.com/7.x/bottts/svg?seed=' + user.username %>" alt="User Avatar">
+                            </a>
+                        </div>
+                    </div>
+                </header>
+
+                <section class="page-greeting">
+                    <div class="greeting-text">
+                        <h1 data-i18n="admin.title">Admin Panel & Kontrol Pusat</h1>
+                        <p data-i18n="admin.subtitle">Kelola pengguna dashboard, panel tautan medsos di dashboard, broadcast pesan & media, serta atur akses server Discord.</p>
+                    </div>
+                </section>
+
+                <div style="padding: 0 28px 36px; display: flex; flex-direction: column; gap: 24px; width: 100%; box-sizing: border-box;">
+                    <% if (success) { %>
+                        <div class="alert alert-success"><i class="ph ph-check-circle" style="margin-right: 6px;"></i> <%= success %></div>
+                    <% } %>
+                    <% if (error) { %>
+                        <div class="alert alert-danger"><i class="ph ph-warning-circle" style="margin-right: 6px;"></i> <%= error %></div>
+                    <% } %>
+
+                    <div class="compact-metric-card" style="padding: 24px;">
+                        <div class="section-header-compact" style="margin-bottom: 16px;">
+                            <div>
+                                <h3 style="display: flex; align-items: center; gap: 8px;">
+                                    <i class="ph ph-sliders"></i> <span data-i18n="admin.links_title">Pengaturan Tautan & Panel Dashboard</span>
+                                </h3>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;" data-i18n="admin.links_desc">
+                                    Atur link komunitas (Discord, TikTok, YouTube, Web) dan banner pengumuman yang tampil di dashboard.
+                                </div>
+                            </div>
+                        </div>
+
+                        <form action="/admin/settings" method="POST">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                                <div class="form-group">
+                                    <label><i class="ph ph-discord-logo" style="color: #5865F2;"></i> Link Discord Komunitas</label>
+                                    <input type="url" name="discordLink" class="form-control" value="<%= (typeof settings !== 'undefined' && settings.discordLink) ? settings.discordLink : 'https://discord.com' %>" placeholder="https://discord.gg/invitelink">
+                                </div>
+
+                                <div class="form-group">
+                                    <label><i class="ph ph-tiktok-logo"></i> Link TikTok</label>
+                                    <input type="url" name="tiktokLink" class="form-control" value="<%= (typeof settings !== 'undefined' && settings.tiktokLink) ? settings.tiktokLink : 'https://tiktok.com' %>" placeholder="https://tiktok.com/@username">
+                                </div>
+
+                                <div class="form-group">
+                                    <label><i class="ph ph-youtube-logo" style="color: #EF4444;"></i> Link YouTube</label>
+                                    <input type="url" name="youtubeLink" class="form-control" value="<%= (typeof settings !== 'undefined' && settings.youtubeLink) ? settings.youtubeLink : 'https://youtube.com' %>" placeholder="https://youtube.com/@channel">
+                                </div>
+
+                                <div class="form-group">
+                                    <label><i class="ph ph-globe" style="color: #10B981;"></i> Link Website / Instagram / Linktree</label>
+                                    <input type="url" name="websiteLink" class="form-control" value="<%= (typeof settings !== 'undefined' && settings.websiteLink) ? settings.websiteLink : 'https://discord.gg' %>" placeholder="https://instagram.com/... atau link website">
+                                </div>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 16px;">
+                                <label><i class="ph ph-megaphone-simple" style="color: #F59E0B;"></i> Teks Banner Pengumuman Dashboard (Opsional)</label>
+                                <input type="text" name="announcementBanner" class="form-control" value="<%= (typeof settings !== 'undefined' && settings.announcementBanner) ? settings.announcementBanner : '' %>" placeholder="Contoh: Update Bot v2.4 telah rilis! Nikmati fitur kustomisasi welcome banner interaktif terbaru.">
+                                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                                    Teks banner ini akan tampil di bagian atas dashboard untuk semua pengguna. Kosongkan jika tidak ingin menampilkan banner.
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="height: 42px; padding: 0 20px;">
+                                <i class="ph ph-floppy-disk"></i> <span data-i18n="admin.btn_save_links">Simpan Pengaturan Dashboard</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="compact-metric-card" style="padding: 24px;">
+                        <div class="section-header-compact" style="margin-bottom: 16px;">
+                            <div>
+                                <h3 style="display: flex; align-items: center; gap: 8px;">
+                                    <i class="ph ph-image"></i> <span>Pengaturan Thumbnail / Banner Informasi Dashboard</span>
+                                </h3>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                                    Upload file banner gambar (PNG, JPG, JPEG, WEBP) atau masukkan URL gambar untuk ditampilkan sebagai thumbnail informasi di web.
+                                </div>
+                            </div>
+                        </div>
+
+                        <% if (typeof settings !== 'undefined' && settings.infoBannerUrl) { %>
+                            <div style="margin-bottom: 20px; border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--border); background: var(--surface); box-shadow: var(--shadow-sm);">
+                                <div style="padding: 10px 16px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between;">
+                                    <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);"><i class="ph ph-eye"></i> Thumbnail Banner Aktif Saat Ini</span>
+                                </div>
+                                <div style="position: relative; width: 100%; max-height: 260px; overflow: hidden; background: #0c0d10; display: flex; align-items: center; justify-content: center;">
+                                    <img src="<%= settings.infoBannerUrl %>" alt="Banner Preview" style="width: 100%; height: auto; max-height: 260px; object-fit: cover; display: block;">
+                                </div>
+                                <% if (settings.infoBannerTitle || settings.infoBannerDesc) { %>
+                                    <div style="padding: 14px 18px; border-top: 1px solid var(--border-subtle);">
+                                        <h4 style="margin: 0 0 4px; font-size: 15px; font-weight: 700;"><%= settings.infoBannerTitle %></h4>
+                                        <p style="margin: 0; font-size: 12.5px; color: var(--text-muted);"><%= settings.infoBannerDesc %></p>
+                                    </div>
+                                <% } %>
+                            </div>
+                        <% } %>
+
+                        <form action="/admin/banner" method="POST" enctype="multipart/form-data">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                                <div class="form-group">
+                                    <label><i class="ph ph-file-arrow-up"></i> Upload File Thumbnail (PNG, JPG, JPEG, WEBP)</label>
+                                    <input type="file" name="bannerFile" accept=".png,.jpg,.jpeg,.webp" class="form-control" style="padding: 6px 12px; height: 42px;">
+                                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                                        Format khusus gambar: .png, .jpg, .jpeg, .webp (Maksimal 10MB)
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label><i class="ph ph-link"></i> Atau Link URL Gambar Langsung</label>
+                                    <input type="url" name="bannerUrl" class="form-control" value="<%= (typeof settings !== 'undefined' && settings.infoBannerUrl && !settings.infoBannerUrl.startsWith('/uploads/')) ? settings.infoBannerUrl : '' %>" placeholder="https://i.ibb.co/.../banner.png">
+                                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                                        Gunakan URL jika gambar sudah diupload ke image host (misal ibb.co / imgur).
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                                <div class="form-group">
+                                    <label><i class="ph ph-text-t"></i> Judul Informasi Thumbnail (Opsional)</label>
+                                    <input type="text" name="bannerTitle" class="form-control" value="<%= (typeof settings !== 'undefined' && settings.infoBannerTitle) ? settings.infoBannerTitle : '' %>" placeholder="Contoh: Informasi Resmi Nero Bot">
+                                </div>
+
+                                <div class="form-group">
+                                    <label><i class="ph ph-article"></i> Keterangan / Deskripsi Informasi</label>
+                                    <input type="text" name="bannerDesc" class="form-control" value="<%= (typeof settings !== 'undefined' && settings.infoBannerDesc) ? settings.infoBannerDesc : '' %>" placeholder="Contoh: Pantau informasi, event komunitas, dan update fitur bot terbaru di sini.">
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                                <button type="submit" class="btn btn-primary" style="height: 42px; padding: 0 20px;">
+                                    <i class="ph ph-floppy-disk"></i> Simpan Banner Informasi
+                                </button>
+                                <% if (typeof settings !== 'undefined' && settings.infoBannerUrl) { %>
+                                    <button type="submit" name="resetBanner" value="1" class="btn" style="height: 42px; padding: 0 16px; background: var(--pastel-pink); border: 1.5px solid var(--border);" onclick="return confirm('Hapus banner informasi ini?');">
+                                        <i class="ph ph-trash"></i> Hapus Banner
+                                    </button>
+                                <% } %>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="compact-metric-card" style="padding: 24px;">
+                        <div class="section-header-compact" style="margin-bottom: 16px;">
+                            <h3><i class="ph ph-broadcast"></i> <span data-i18n="admin.broadcast_title">Kirim Broadcast Global ke Semua Server</span></h3>
+                        </div>
+
+                        <form action="/admin/broadcast" method="POST" enctype="multipart/form-data" id="broadcastForm">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+                                <div class="form-group">
+                                    <label><i class="ph ph-file-arrow-up"></i> Upload File Media (Bebas: MP3, MP4, Gambar, Audio, Dokumen, dll)</label>
+                                    <input type="file" name="broadcastFile" class="form-control" style="padding: 6px 12px; height: 42px;">
+                                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                                        Mendukung semua format file: MP3, MP4, WAV, MKV, PNG, JPG, GIF, PDF, ZIP, dll (Maks. 50MB)
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Atau URL Foto/Media Langsung (Opsional)</label>
+                                    <input type="url" name="photoUrl" class="form-control" placeholder="https://i.ibb.co/... atau link media">
+                                </div>
+                            </div>
+
+                            <div class="form-group" style="margin-top: 12px;">
+                                <label>Gaya & Format Huruf Broadcast</label>
+                                <div style="display: flex; gap: 24px; align-items: center; margin-top: 6px; flex-wrap: wrap;">
+                                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600;">
+                                        <input type="radio" name="fontStyle" value="normal" checked>
+                                        <span>Format Teks Asli (Pertahankan Enter & Spasi 100%)</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600;">
+                                        <input type="radio" name="fontStyle" value="smallcaps">
+                                        <span>Small Caps (ᴜɴɪᴄᴏᴅᴇ sᴍᴀʟʟ ᴄᴀᴘs)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group" style="margin-top: 12px;">
+                                <label>Pesan Broadcast / Caption (Opsional jika ada file)</label>
+                                <textarea name="caption" class="form-control" rows="5" placeholder="Tuliskan isi pengumuman broadcast...&#10;Enter dan spasi akan dipertahankan sesuai yang Anda ketik."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Teks Footer Broadcast</label>
+                                <input type="text" name="footer" class="form-control" value="© DIDIN CODE - 2026" placeholder="Contoh: © DIDIN CODE - 2026">
+                            </div>
+
+                            <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                                <button type="button" class="btn btn-primary" onclick="confirmBroadcast()">
+                                    <i class="ph ph-paper-plane-tilt"></i> <span data-i18n="admin.broadcast_btn">Kirim Broadcast Sekarang</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="compact-metric-card" style="padding: 22px;">
+                        <div class="section-header-compact" style="margin-bottom: 16px;">
+                            <h3><i class="ph ph-users-three"></i> Daftar Akun Pengguna Dashboard</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID Web</th>
+                                        <th>Discord ID</th>
+                                        <th>Username Login</th>
+                                        <th>Role Akses</th>
+                                        <th>API Key & Limit Kuota</th>
+                                        <th style="text-align: right;">Aksi Akun</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% users.forEach(u => {
+                                        const isUnlimitedTime = u.apiUnlimitedUntil && (new Date(u.apiUnlimitedUntil).getTime() > Date.now());
+                                        const isUnlimitedPerm = (u.apiLimit === -1);
+                                        const isUnl = isUnlimitedPerm || Boolean(isUnlimitedTime);
+                                    %>
+                                        <tr>
+                                            <td>#<%= u.id %></td>
+                                            <td><span style="font-family: monospace; font-size: 11px;"><%= u.discordId %></span></td>
+                                            <td><strong><%= u.username %></strong></td>
+                                            <td>
+                                                <span class="badge <%= u.role === 'admin' ? 'badge-purple' : 'badge-online' %>">
+                                                    <%= u.role.toUpperCase() %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                                        <code style="font-family: monospace; font-size: 11px; background: var(--bg-subtle); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border-subtle);"><%= u.apiKey || '-' %></code>
+                                                        <% if (u.apiKey) { %>
+                                                            <button type="button" class="btn-copy-api" data-key="<%= u.apiKey %>" title="Salin API Key" style="background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 13px; padding: 0;">
+                                                                <i class="ph ph-copy"></i>
+                                                            </button>
+                                                        <% } %>
+                                                    </div>
+                                                    <div>
+                                                        <% if (isUnl) { %>
+                                                            <span class="badge" style="background: rgba(88, 101, 242, 0.1); color: #5865F2; border: 1px solid rgba(88, 101, 242, 0.25); font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px;">
+                                                                <i class="ph-fill ph-sparkle"></i> UNLIMITED <%= isUnlimitedTime ? ('s/d ' + new Date(u.apiUnlimitedUntil).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })) : '(Permanen)' %>
+                                                            </span>
+                                                            <span style="font-size: 11px; color: var(--text-muted); margin-left: 4px;">(<%= u.apiHits || 0 %> hit)</span>
+                                                        <% } else { %>
+                                                            <span class="badge <%= (u.apiHits >= (u.apiLimit || 100)) ? 'badge-danger' : 'badge-secondary' %>" style="font-size: 11px;">
+                                                                <%= u.apiHits || 0 %> / <%= u.apiLimit || 100 %> Hit
+                                                            </span>
+                                                        <% } %>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td style="text-align: right;">
+                                                <div style="display: inline-flex; gap: 6px;">
+                                                    <button type="button" class="btn btn-primary btn-limit-trigger"
+                                                            data-id="<%= u.id %>"
+                                                            data-username="<%= u.username %>"
+                                                            data-apikey="<%= u.apiKey || '' %>"
+                                                            data-hits="<%= u.apiHits || 0 %>"
+                                                            data-limit="<%= u.apiLimit || 100 %>"
+                                                            data-unlimited="<%= isUnl ? '1' : '0' %>"
+                                                            data-unlimited-until="<%= u.apiUnlimitedUntil || '' %>"
+                                                            style="padding: 4px 10px; font-size: 11px; background: #5865F2; border: 1.5px solid var(--border);">
+                                                        <i class="ph ph-gauge"></i> Limit API
+                                                    </button>
+                                                    <button type="button" class="btn btn-secondary btn-password-trigger" data-id="<%= u.id %>" data-username="<%= u.username %>" style="padding: 4px 10px; font-size: 11px;">
+                                                        <i class="ph ph-key"></i> Ubah Password
+                                                    </button>
+                                                    <% if (u.id != user.id) { %>
+                                                        <button type="button" class="btn btn-delete-user-trigger" data-id="<%= u.id %>" data-username="<%= u.username %>" style="background: var(--pastel-pink); padding: 4px 10px; font-size: 11px; border: 1.5px solid var(--border);">
+                                                            <i class="ph ph-trash"></i> Hapus
+                                                        </button>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="compact-metric-card" style="padding: 22px;">
+                        <div class="section-header-compact" style="margin-bottom: 16px;">
+                            <h3><i class="ph ph-hard-drives"></i> Daftar Seluruh Server Bot Terhubung</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Nama Server</th>
+                                        <th>ID Server</th>
+                                        <th>Anggota</th>
+                                        <th>Status Akses</th>
+                                        <th style="text-align: right;">Aksi Server</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% guilds.forEach(g => {
+                                        const isVerified = (typeof verifiedGuilds !== 'undefined' && Array.isArray(verifiedGuilds)) ? verifiedGuilds.includes(g.id) : false;
+                                    %>
+                                        <tr>
+                                            <td>
+                                                <div style="display: flex; align-items: center; gap: 10px;">
+                                                    <div class="server-card-icon" style="width: 28px; height: 28px; font-size: 12px;">
+                                                        <% if (g.iconURL()) { %>
+                                                            <img src="<%= g.iconURL({ extension: 'png' }) %>" alt="Icon">
+                                                        <% } else { %>
+                                                            <%= g.name.substring(0, 2).toUpperCase() %>
+                                                        <% } %>
+                                                    </div>
+                                                    <strong><%= g.name %></strong>
+                                                </div>
+                                            </td>
+                                            <td><span style="font-family: monospace; font-size: 11px;"><%= g.id %></span></td>
+                                            <td><span style="font-weight: 700;"><%= g.memberCount.toLocaleString() %> members</span></td>
+                                            <td>
+                                                <% if (isVerified) { %>
+                                                    <span class="badge badge-online" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px;">
+                                                        <i class="ph ph-check-circle"></i> Akses Gratis (Aktif)
+                                                    </span>
+                                                <% } else { %>
+                                                    <span class="badge" style="background: var(--pastel-yellow); color: #854d0e; display: inline-flex; align-items: center; gap: 4px; font-size: 11px;">
+                                                        <i class="ph ph-lock"></i> Belum Gratis
+                                                    </span>
+                                                <% } %>
+                                            </td>
+                                            <td style="text-align: right;">
+                                                <div style="display: inline-flex; gap: 8px;">
+                                                    <% if (isVerified) { %>
+                                                        <form action="/admin/server/<%= g.id %>/access/toggle" method="POST" style="display: inline;" onsubmit="return confirm('Hentikan status akses gratis untuk server ini?');">
+                                                            <input type="hidden" name="action" value="revoke">
+                                                            <button type="submit" class="btn" style="padding: 5px 12px; font-size: 11px; background: #F59E0B; color: #fff; border: 1.5px solid var(--border);" title="Hentikan akses gratis server ini">
+                                                                <i class="ph ph-prohibit"></i> Berhentikan Gratis
+                                                            </button>
+                                                        </form>
+                                                    <% } else { %>
+                                                        <form action="/admin/server/<%= g.id %>/access/toggle" method="POST" style="display: inline;">
+                                                            <input type="hidden" name="action" value="grant">
+                                                            <button type="submit" class="btn btn-primary" style="padding: 5px 12px; font-size: 11px; background: #10B981; border: 1.5px solid var(--border);" title="Langsung berikan akses gratis bot ke server ini">
+                                                                <i class="ph ph-gift"></i> Kasih Akses Gratis
+                                                            </button>
+                                                        </form>
+                                                    <% } %>
+                                                    <button type="button" class="btn btn-leave-trigger" data-id="<%= g.id %>" data-name="<%= g.name %>" style="background: var(--pastel-pink); padding: 5px 12px; font-size: 11px; border: 1.5px solid var(--border);">
+                                                        <i class="ph ph-sign-out"></i> Keluar Server
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="broadcastModal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3><i class="ph ph-warning-circle" style="color: #D97706;"></i> Konfirmasi Broadcast</h3>
+                <button class="modal-close-btn" onclick="closeModal('broadcastModal')"><i class="ph ph-x"></i></button>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted);">
+                Pesan broadcast akan dikirim ke seluruh channel utama di <%= guilds.size %> server Discord yang terhubung. Apakah Anda yakin ingin melanjutkan?
+            </p>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('broadcastModal')">Batal</button>
+                <button type="button" class="btn btn-primary" onclick="submitBroadcast()">Ya, Kirim Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="passwordModal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3><i class="ph ph-key"></i> Ubah Password Pengguna</h3>
+                <button class="modal-close-btn" onclick="closeModal('passwordModal')"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="passwordForm" method="POST">
+                <p id="passwordModalText" style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;"></p>
+                <div class="form-group">
+                    <label>Password Baru</label>
+                    <input type="password" name="newPassword" class="form-control" required placeholder="Masukkan password baru...">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('passwordModal')">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="deleteUserModal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3><i class="ph ph-trash" style="color: #EF4444;"></i> Hapus Pengguna</h3>
+                <button class="modal-close-btn" onclick="closeModal('deleteUserModal')"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="deleteUserForm" method="POST">
+                <p id="deleteUserModalText" style="font-size: 13px; color: var(--text-muted);"></p>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('deleteUserModal')">Batal</button>
+                    <button type="submit" class="btn" style="background: #EF4444; color: #fff; border: 1.5px solid var(--border);">Ya, Hapus Akun</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="leaveServerModal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3><i class="ph ph-sign-out" style="color: #EF4444;"></i> Keluar dari Server</h3>
+                <button class="modal-close-btn" onclick="closeModal('leaveServerModal')"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="leaveServerForm" method="POST">
+                <p id="leaveServerModalText" style="font-size: 13px; color: var(--text-muted);"></p>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('leaveServerModal')">Batal</button>
+                    <button type="submit" class="btn" style="background: #EF4444; color: #fff; border: 1.5px solid var(--border);">Ya, Keluar Server</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="apiLimitModal">
+        <div class="modal-dialog" style="max-width: 520px;">
+            <div class="modal-header">
+                <h3 style="display: flex; align-items: center; gap: 8px;">
+                    <i class="ph ph-sliders-horizontal" style="color: #5865F2;"></i>
+                    <span>Kelola Limit API Key Pengguna</span>
+                </h3>
+                <button class="modal-close-btn" onclick="closeModal('apiLimitModal')"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="apiLimitForm" method="POST">
+                <div style="background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 18px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span style="font-size: 12px; color: var(--text-muted);">Akun Pengguna:</span>
+                        <strong id="limitModalUsername" style="font-size: 13.5px; color: var(--text);">-</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span style="font-size: 12px; color: var(--text-muted);">Status Saat Ini:</span>
+                        <span id="limitModalStatusBadge" style="font-size: 11px; font-weight: 700;">-</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 12px; color: var(--text-muted);">Penggunaan Hari Ini:</span>
+                        <span id="limitModalHitsText" style="font-size: 12px; font-weight: 700; color: #5865F2;">0 Hit</span>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 18px;">
+                    <label style="font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 10px; display: block;">
+                        Pilih Kebijakan Limit API:
+                    </label>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+
+                        <label style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; background: var(--surface); transition: border-color 0.2s;">
+                            <input type="radio" name="mode" value="unlimited_30d" checked style="margin-top: 3px; accent-color: #5865F2;">
+                            <div>
+                                <div style="font-size: 13px; font-weight: 700; color: #5865F2; display: flex; align-items: center; gap: 6px;">
+                                    <i class="ph-fill ph-sparkle"></i> Unlimited 1 Bulan (30 Hari)
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                                    Bebas kuota tanpa batas hit selama 30 hari (otomatis memperpanjang jika sudah aktif).
+                                </div>
+                            </div>
+                        </label>
+
+                        <label style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; background: var(--surface);">
+                            <input type="radio" name="mode" value="unlimited_custom_days" style="margin-top: 3px; accent-color: #5865F2;">
+                            <div style="width: 100%;">
+                                <div style="font-size: 13px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px;">
+                                    <i class="ph ph-calendar-plus" style="color: #5865F2;"></i> Unlimited Durasi Kustom
+                                </div>
+                                <div style="margin-top: 6px; display: flex; align-items: center; gap: 8px;">
+                                    <input type="number" name="days" id="inputCustomDays" min="1" max="365" value="60" class="form-control" style="width: 90px; height: 34px; font-size: 12.5px; padding: 0 8px;">
+                                    <span style="font-size: 12px; color: var(--text-muted);">Hari dari sekarang</span>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; background: var(--surface);">
+                            <input type="radio" name="mode" value="unlimited_permanent" style="margin-top: 3px; accent-color: #5865F2;">
+                            <div>
+                                <div style="font-size: 13px; font-weight: 700; color: #059669; display: flex; align-items: center; gap: 6px;">
+                                    <i class="ph ph-infinity"></i> Unlimited Permanen (Lifetime)
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                                    Akses tanpa batas waktu dan tanpa batas kuota hit selamanya.
+                                </div>
+                            </div>
+                        </label>
+
+                        <label style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; background: var(--surface);">
+                            <input type="radio" name="mode" value="custom_limit" style="margin-top: 3px; accent-color: #5865F2;">
+                            <div style="width: 100%;">
+                                <div style="font-size: 13px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px;">
+                                    <i class="ph ph-gauge" style="color: #5865F2;"></i> Batas Kuota Harian Kustom
+                                </div>
+                                <div style="margin-top: 6px; display: flex; align-items: center; gap: 8px;">
+                                    <input type="number" name="limit" id="inputCustomLimit" min="1" max="100000" value="500" class="form-control" style="width: 110px; height: 34px; font-size: 12.5px; padding: 0 8px;">
+                                    <span style="font-size: 12px; color: var(--text-muted);">Hit / Hari (Reset 00:00 WIB)</span>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; background: var(--surface);">
+                            <input type="radio" name="mode" value="revoke_unlimited" style="margin-top: 3px; accent-color: #5865F2;">
+                            <div>
+                                <div style="font-size: 13px; font-weight: 700; color: #DC2626; display: flex; align-items: center; gap: 6px;">
+                                    <i class="ph ph-arrow-counter-clockwise"></i> Kembalikan ke Standar (100 Hit/Hari)
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                                    Cabut status unlimited dan jadikan limit 100 hit/hari default.
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px; background: var(--bg-subtle); border-radius: var(--radius-xs); padding: 10px 12px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--text);">
+                        <input type="checkbox" name="resetHits" value="1" style="accent-color: #5865F2;">
+                        <span>Reset penggunaan kuota hari ini menjadi <strong>0 Hit</strong></span>
+                    </label>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('apiLimitModal')">Batal</button>
+                    <button type="submit" class="btn btn-primary" style="background: #5865F2; border-color: #4752C4; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="ph ph-check"></i> Simpan Perubahan Limit
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.classList.add('active');
+        }
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.classList.remove('active');
+        }
+
+        document.querySelectorAll('.modal-backdrop').forEach(b => {
+            b.addEventListener('click', (e) => {
+                if (e.target === b) b.classList.remove('active');
+            });
+        });
+
+        function confirmBroadcast() {
+            const form = document.getElementById('broadcastForm');
+            const caption = form.querySelector('textarea[name="caption"]').value.trim();
+            const photoUrl = form.querySelector('input[name="photoUrl"]').value.trim();
+            const file = form.querySelector('input[name="broadcastFile"]').files.length;
+
+            if (!caption && !photoUrl && !file) {
+                alert('Silakan masukkan caption atau upload foto/file terlebih dahulu!');
+                return;
+            }
+            openModal('broadcastModal');
+        }
+
+        function submitBroadcast() {
+            closeModal('broadcastModal');
+            document.getElementById('broadcastForm').submit();
+        }
+
+        function openPasswordModal(userId, username) {
+            document.getElementById('passwordForm').action = `/admin/user/${userId}/password`;
+            document.getElementById('passwordModalText').textContent = `Mengubah password login untuk akun "${username}":`;
+            openModal('passwordModal');
+        }
+
+        function openDeleteUserModal(userId, username) {
+            document.getElementById('deleteUserForm').action = `/admin/user/${userId}/delete`;
+            document.getElementById('deleteUserModalText').textContent = `Apakah Anda yakin ingin menghapus akun "${username}"? Tindakan ini tidak bisa dibatalkan.`;
+            openModal('deleteUserModal');
+        }
+
+        function openLeaveServerModal(guildId, guildName) {
+            document.getElementById('leaveServerForm').action = `/admin/server/${guildId}/leave`;
+            document.getElementById('leaveServerModalText').textContent = `Apakah Anda yakin Nero Bot harus keluar secara permanen dari server "${guildName}"?`;
+            openModal('leaveServerModal');
+        }
+
+        document.querySelectorAll('.btn-password-trigger').forEach(b => {
+            b.addEventListener('click', () => openPasswordModal(b.dataset.id, b.dataset.username));
+        });
+
+        document.querySelectorAll('.btn-delete-user-trigger').forEach(b => {
+            b.addEventListener('click', () => openDeleteUserModal(b.dataset.id, b.dataset.username));
+        });
+
+        document.querySelectorAll('.btn-leave-trigger').forEach(b => {
+            b.addEventListener('click', () => openLeaveServerModal(b.dataset.id, b.dataset.name));
+        });
+
+        function openLimitModal(btn) {
+            const userId = btn.dataset.id;
+            const username = btn.dataset.username;
+            const hits = btn.dataset.hits || 0;
+            const limit = btn.dataset.limit || 100;
+            const isUnlimited = btn.dataset.unlimited === '1';
+            const unlUntil = btn.dataset.unlimitedUntil;
+
+            document.getElementById('apiLimitForm').action = `/admin/user/${userId}/api-limit`;
+            document.getElementById('limitModalUsername').textContent = username;
+            document.getElementById('limitModalHitsText').textContent = hits + ' Hit Hari Ini';
+
+            const badgeEl = document.getElementById('limitModalStatusBadge');
+            if (isUnlimited) {
+                if (unlUntil) {
+                    badgeEl.innerHTML = `<span class="badge" style="background: rgba(88, 101, 242, 0.1); color: #5865F2; border: 1px solid rgba(88, 101, 242, 0.25); display: inline-flex; align-items: center; gap: 4px;"><i class="ph-fill ph-sparkle"></i> UNLIMITED s/d ${new Date(unlUntil).toLocaleDateString('id-ID')}</span>`;
+                } else {
+                    badgeEl.innerHTML = `<span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #059669; border: 1px solid rgba(16, 185, 129, 0.25); display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-infinity"></i> UNLIMITED Permanen</span>`;
+                }
+            } else {
+                badgeEl.innerHTML = `<span class="badge badge-secondary">${limit} Hit / Hari</span>`;
+            }
+
+            openModal('apiLimitModal');
+        }
+
+        document.querySelectorAll('.btn-limit-trigger').forEach(b => {
+            b.addEventListener('click', () => openLimitModal(b));
+        });
+
+        document.querySelectorAll('.btn-copy-api').forEach(b => {
+            b.addEventListener('click', () => {
+                navigator.clipboard.writeText(b.dataset.key);
+                alert('API Key berhasil disalin!');
+            });
+        });
+</script>
+</body>
+</html>

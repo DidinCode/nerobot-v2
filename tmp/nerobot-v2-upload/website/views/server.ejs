@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Server - <%= guild.name %></title>
+    <link rel="icon" type="image/png" href="/img/nero.png">
+    <link rel="stylesheet" href="/css/style.css?v=<%= Date.now() %>">
+    <script src="/js/theme.js"></script>
+    <script src="/js/i18n.js?v=<%= Date.now() %>"></script>
+</head>
+<body>
+    <div class="layout-wrapper">
+        <div class="app-shell animate-fade-in">
+            <%- include('sidebar', { activePage: 'servers' }) %>
+
+            <main class="workspace">
+
+                <header class="topbar">
+                    <div class="topbar-left">
+                        <button id="topbar-sidebar-toggle" class="action-icon-btn" title="Buka / Tutup Sidebar">
+                            <i class="ph ph-list"></i>
+                        </button>
+                        <div class="topbar-brand-title">
+                            <a href="/dashboard" style="display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 13px; text-decoration: none;">
+                                <i class="ph ph-arrow-left"></i> <span data-i18n="topbar.dashboard">Dashboard</span>
+                            </a>
+                            <span style="color: var(--text-light);">/</span>
+                            <span><%= guild.name %></span>
+                        </div>
+                    </div>
+
+                    <div class="topbar-right">
+                        <div class="topbar-actions">
+                            <button id="topbar-lang-btn" class="action-icon-btn lang-pill-btn"  title="Ganti Bahasa (ID / EN)">
+                                <i class="ph ph-translate"></i>
+                                <span id="topbar-lang-badge" style="font-size: 11px; font-weight: 800; margin-left: 2px;">ID</span>
+                            </button>
+                            <button id="theme-toggle" class="action-icon-btn" title="Toggle Tema">
+                                <i class="ph ph-moon"></i>
+                            </button>
+                            <a href="https://discord.com" target="_blank" class="action-icon-btn" title="Discord">
+                                <i class="ph ph-discord-logo"></i>
+                            </a>
+                            <a href="/profile" class="user-avatar-btn" title="Profil">
+                                <img src="<%= user.avatarUrl || 'https://api.dicebear.com/7.x/bottts/svg?seed=' + user.username %>" alt="User Avatar">
+                            </a>
+                        </div>
+                    </div>
+                </header>
+
+                <section class="page-greeting" style="padding: 24px 32px 16px; width: 100%; box-sizing: border-box;">
+                    <div class="greeting-text">
+                        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 6px;">
+                            <div class="server-card-icon" style="width: 52px; height: 52px; font-size: 22px;">
+                                <% if (guild.iconURL()) { %>
+                                    <img src="<%= guild.iconURL({ extension: 'png' }) %>" alt="Guild Icon">
+                                <% } else { %>
+                                    <%= guild.name.substring(0, 2).toUpperCase() %>
+                                <% } %>
+                            </div>
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                    <h1 style="font-size: 22px; margin: 0;"><%= guild.name %></h1>
+                                </div>
+                                <p style="margin-top: 4px; font-size: 13px;">Kelola bot, sambutan welcome, pengumuman otomatis, dan struktur letak saluran Discord.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div style="padding: 0 32px; width: 100%; box-sizing: border-box;">
+                    <% if (typeof success !== 'undefined' && success) { %>
+                        <div class="alert alert-success" style="margin-bottom: 16px;">
+                            <i class="ph ph-check-circle" style="font-size: 18px; margin-right: 6px;"></i> <%= success %>
+                        </div>
+                    <% } %>
+                    <% if (typeof error !== 'undefined' && error) { %>
+                        <div class="alert alert-danger" style="margin-bottom: 16px;">
+                            <i class="ph ph-warning-circle" style="font-size: 18px; margin-right: 6px;"></i> <%= error %>
+                        </div>
+                    <% } %>
+                </div>
+
+                <div style="padding: 0 32px 48px; width: 100%; box-sizing: border-box;">
+
+                    <div class="server-nav-grid">
+
+                        <div class="server-nav-card <%= (typeof currentTab === 'undefined' || currentTab === 'canvas') ? 'active' : '' %>" data-tab="canvas" onclick="switchServerTab('canvas')">
+                            <div class="server-nav-card-info">
+                                <div class="server-nav-card-icon"><i class="ph ph-paint-brush-broad"></i></div>
+                                <div class="server-nav-card-text">
+                                    <div class="server-nav-card-title">Atur Canvas</div>
+                                    <div class="server-nav-card-sub">Welcome, Goodbye, Ban, Nitro</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="server-nav-card <%= (typeof currentTab !== 'undefined' && currentTab === 'announcement') ? 'active' : '' %>" data-tab="announcement" onclick="switchServerTab('announcement')">
+                            <div class="server-nav-card-info">
+                                <div class="server-nav-card-icon"><i class="ph ph-megaphone"></i></div>
+                                <div class="server-nav-card-text">
+                                    <div class="server-nav-card-title">Pengumuman</div>
+                                    <div class="server-nav-card-sub">Kirim pengumuman resmi</div>
+                                </div>
+                            </div>
+                            <div class="server-nav-card-right">
+                                <label class="switch" title="Idup / Matikan Fitur Pengumuman" onclick="event.stopPropagation();">
+                                    <input type="checkbox" class="feature-toggle" data-feature="announcement" onchange="toggleFeature('announcement', this)" <%= (config.announcementEnabled !== 0) ? 'checked' : '' %>>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="server-nav-card <%= (typeof currentTab !== 'undefined' && currentTab === 'structure') ? 'active' : '' %>" data-tab="structure" onclick="switchServerTab('structure')">
+                            <div class="server-nav-card-info">
+                                <div class="server-nav-card-icon"><i class="ph ph-tree-structure"></i></div>
+                                <div class="server-nav-card-text">
+                                    <div class="server-nav-card-title">Kelola Letak</div>
+                                    <div class="server-nav-card-sub">Struktur saluran Discord</div>
+                                </div>
+                            </div>
+                            <div class="server-nav-card-right">
+                                <label class="switch" title="Idup / Matikan Kelola Letak" onclick="event.stopPropagation();">
+                                    <input type="checkbox" class="feature-toggle" data-feature="structure" onchange="toggleFeature('structure', this)" <%= (config.structureEnabled !== 0) ? 'checked' : '' %>>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="server-nav-card <%= (typeof currentTab !== 'undefined' && currentTab === 'bot') ? 'active' : '' %>" data-tab="bot" onclick="switchServerTab('bot')">
+                            <div class="server-nav-card-info">
+                                <div class="server-nav-card-icon"><i class="ph ph-robot"></i></div>
+                                <div class="server-nav-card-text">
+                                    <div class="server-nav-card-title">Atur Bot</div>
+                                    <div class="server-nav-card-sub">Nama bot & profil server</div>
+                                </div>
+                            </div>
+                            <div class="server-nav-card-right">
+                                <label class="switch" title="Idup / Matikan Bot di Server" onclick="event.stopPropagation();">
+                                    <input type="checkbox" class="feature-toggle" data-feature="bot" onchange="toggleFeature('bot', this)" <%= (config.botEnabled !== 0) ? 'checked' : '' %>>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="server-nav-card <%= (typeof currentTab !== 'undefined' && currentTab === 'ticket') ? 'active' : '' %>" data-tab="ticket" onclick="switchServerTab('ticket')">
+                            <div class="server-nav-card-info">
+                                <div class="server-nav-card-icon"><i class="ph ph-ticket"></i></div>
+                                <div class="server-nav-card-text">
+                                    <div class="server-nav-card-title">Sistem Tiket</div>
+                                    <div class="server-nav-card-sub">Open ticket & support</div>
+                                </div>
+                            </div>
+                            <div class="server-nav-card-right">
+                                <label class="switch" title="Idup / Matikan Sistem Tiket" onclick="event.stopPropagation();">
+                                    <input type="checkbox" class="feature-toggle" data-feature="ticket" onchange="toggleFeature('ticket', this)" <%= (config.ticketEnabled === 1) ? 'checked' : '' %>>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="server-tab-pane <%= (typeof currentTab === 'undefined' || currentTab === 'canvas' || currentTab === 'welcome') ? 'active' : '' %>" id="tab-canvas">
+
+                        <div id="canvas-menu-container" style="width: 100%;">
+                            <div style="margin-bottom: 24px;">
+                                <h2 style="font-size: 24px; font-weight: 800; margin: 0 0 6px; color: var(--text);">Pengaturan Canvas</h2>
+                                <p style="font-size: 14px; color: var(--text-muted); margin: 0;">Kelola pesan bergambar (canvas) untuk berbagai event di server Anda.</p>
+                            </div>
+
+                                <div style="display: flex; flex-direction: column; gap: 8px; background: transparent;">
+
+                                    <div class="canvas-list-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border-subtle); cursor: pointer;" onclick="openCanvasEditor('welcome')">
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <div style="background: var(--bg-subtle); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text-light);"><i class="ph ph-hand-waving"></i></div>
+                                            <div>
+                                                <div style="font-weight: 800; font-size: 14px;">Pesan Bergabung (Welcome)</div>
+                                                <div style="font-size: 12px; color: var(--text-muted);">Kirim pesan ketika pengguna bergabung dengan server</div>
+                                            </div>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <label class="switch" onclick="event.stopPropagation();">
+                                                <input type="checkbox" name="welcomeEnabled"  <%= (config.welcomeEnabled !== 0) ? 'checked' : '' %>>
+                                                <span class="switch-slider"></span>
+                                            </label>
+                                            <i class="ph ph-caret-right" style="color: var(--text-muted);"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="canvas-list-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border-subtle); cursor: pointer;" onclick="openCanvasEditor('goodbye')">
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <div style="background: var(--bg-subtle); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text-light);"><i class="ph ph-sign-out"></i></div>
+                                            <div>
+                                                <div style="font-weight: 800; font-size: 14px;">Pesan Keluar (Goodbye)</div>
+                                                <div style="font-size: 12px; color: var(--text-muted);">Kirim pesan ketika pengguna meninggalkan server</div>
+                                            </div>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <label class="switch" onclick="event.stopPropagation();">
+                                                <input type="checkbox" name="goodbyeEnabled"  <%= (config.goodbyeEnabled !== 0) ? 'checked' : '' %>>
+                                                <span class="switch-slider"></span>
+                                            </label>
+                                            <i class="ph ph-caret-right" style="color: var(--text-muted);"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="canvas-list-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border-subtle); cursor: pointer;" onclick="openCanvasEditor('ban')">
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <div style="background: var(--bg-subtle); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text-light);"><i class="ph ph-gavel"></i></div>
+                                            <div>
+                                                <div style="font-weight: 800; font-size: 14px;">Pesan Ban</div>
+                                                <div style="font-size: 12px; color: var(--text-muted);">Kirim pesan ketika pengguna diblokir dari server</div>
+                                            </div>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <label class="switch" onclick="event.stopPropagation();">
+                                                <input type="checkbox" name="banEnabled"  <%= (config.banEnabled !== 0) ? 'checked' : '' %>>
+                                                <span class="switch-slider"></span>
+                                            </label>
+                                            <i class="ph ph-caret-right" style="color: var(--text-muted);"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="canvas-list-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border-subtle); cursor: pointer;" onclick="openCanvasEditor('nitro')">
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <div style="background: var(--bg-subtle); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text-light);"><i class="ph ph-diamond"></i></div>
+                                            <div>
+                                                <div style="font-weight: 800; font-size: 14px;">Pesan Boost Nitro</div>
+                                                <div style="font-size: 12px; color: var(--text-muted);">Kirim pesan ketika pengguna mulai meningkatkan server</div>
+                                            </div>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <label class="switch" onclick="event.stopPropagation();">
+                                                <input type="checkbox" name="nitroEnabled"  <%= (config.nitroEnabled !== 0) ? 'checked' : '' %>>
+                                                <span class="switch-slider"></span>
+                                            </label>
+                                            <i class="ph ph-caret-right" style="color: var(--text-muted);"></i>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        <div id="canvas-editor-container" style="display: none; width: 100%;">
+                            <div style="display: flex; align-items: center; margin-bottom: 24px;">
+                                <button type="button" class="btn btn-secondary" style="height: 36px; padding: 0 14px; margin-right: 16px; background: transparent; border: 1px solid var(--border);" onclick="closeCanvasEditor()">
+                                    <i class="ph ph-arrow-left"></i>
+                                </button>
+                                <div>
+                                    <h2 id="editor-title-text" style="font-size: 20px; font-weight: 800; margin: 0; color: var(--text); text-transform: uppercase;">PENGATURAN KANVAS</h2>
+                                    <p id="editor-subtitle-text" style="font-size: 13px; color: var(--text-muted); margin: 0;">Tambahkan gambar kustom ke pesan (PREMIUM DESIGN).</p>
+                                </div>
+                            </div>
+
+                            <form action="/server/<%= config.guildId %>/canvas/save" method="POST" id="canvasSaveForm" enctype="multipart/form-data">
+                                <input type="hidden" name="canvasType" id="editor-type" value="welcome">
+
+                                <div style="display: flex; flex-direction: column; gap: 24px; width: 100%;">
+
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                                        <div class="form-group">
+                                            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; display: block;">TATA LETAK</label>
+                                            <select name="layout" class="form-control" style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; height: 42px;">
+                                                <option value="klasik">Klasik</option>
+                                                <option value="modern">Modern</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; display: block;">FONT</label>
+                                            <select name="font" id="editor-font" class="form-control" style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; height: 42px; font-family: 'Discord Gothic', sans-serif;">
+                                                <option value="Discord Gothic">DISCORD (Gothic Heavy)</option>
+                                                <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                                                <option value="Inter">Inter</option>
+                                                <option value="Roboto">Roboto</option>
+                                                <option value="Open Sans">Open Sans</option>
+                                                <option value="Google Sans">Google Sans</option>
+                                                <option value="Montserrat">Montserrat</option>
+                                                <option value="Poppins">Poppins</option>
+                                                <option value="Lato">Lato</option>
+                                                <option value="Space Grotesk">Space Grotesk</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
+                                        <div class="form-group">
+                                            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; display: block;">SALURAN (CHANNEL)</label>
+                                            <select name="channelId" id="editor-channel" class="form-control" style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; height: 42px;">
+                                                <option value="">-- Pilih Saluran Discord --</option>
+                                                <% channels.forEach(ch => { %>
+                                                    <option value="<%= ch.id %>"># <%= ch.name %></option>
+                                                <% }) %>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; display: block;">TEKS PESAN</label>
+                                            <textarea name="message" id="editor-message" class="form-control" rows="3" style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; padding: 12px;" required placeholder="Selamat datang {user.mention} di **{server.name}**!"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 8px 0;">
+
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+
+                                        <div>
+                                            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px; display: block;">WARNA OVERLAY</label>
+                                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                                <div class="color-dot-picker" style="background: #1A1C20; width: 44px; height: 44px; border-radius: 6px; border: 2px solid transparent; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #43b581; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #3498db; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #9b59b6; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #e91e63; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #f1c40f; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #e67e22; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #e74c3c; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #ffffff; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 1px solid var(--border);"></div>
+
+                                                <input type="color" name="colorOverlayMain" id="colOverlayMain" style="opacity:0; width:0; height:0; position:absolute;">
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px; display: block;">WARNA JUDUL</label>
+                                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                                <div class="color-dot-picker" style="background: #ffffff; width: 44px; height: 44px; border-radius: 6px; border: 2px solid transparent; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #43b581; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #3498db; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #9b59b6; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #e91e63; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #f1c40f; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #e67e22; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #e74c3c; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #95a5a6; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+
+                                                <input type="color" name="colorTextWelcome" id="colTextWelcome" style="opacity:0; width:0; height:0; position:absolute;">
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px; display: block;">WARNA NAMA PENGGUNA</label>
+                                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                                <div class="color-dot-picker" style="background: #ffffff; width: 44px; height: 44px; border-radius: 6px; border: 2px solid transparent; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #43b581; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #3498db; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #9b59b6; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #e91e63; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #f1c40f; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #e67e22; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #e74c3c; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #95a5a6; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+
+                                                <input type="color" name="colorTextUsername" id="colTextUsername" style="opacity:0; width:0; height:0; position:absolute;">
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px; display: block;">WARNA BORDER (LINGKARAN/OVERLAY)</label>
+                                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                                <div class="color-dot-picker" style="background: #2b2d31; width: 44px; height: 44px; border-radius: 6px; border: 2px solid transparent; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #43b581; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #3498db; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #9b59b6; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #e91e63; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #f1c40f; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #e67e22; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #e74c3c; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;"></div>
+                                                <div class="color-dot-picker" style="background: #ffffff; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 1px solid var(--border);"></div>
+
+                                                <input type="color" name="colorOverlayBorder" id="colOverlayBorder" style="opacity:0; width:0; height:0; position:absolute;">
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <div style="margin-top: 16px;">
+                                        <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; display: block;">GAMBAR LATAR BELAKANG</label>
+                                        <div style="display: flex; gap: 12px; align-items: center;">
+                                            <label class="btn btn-secondary" style="height: 42px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; background: var(--bg-subtle); border: 1px solid var(--border); padding: 0 16px; border-radius: 6px;">
+                                                <i class="ph ph-upload-simple"></i> Unggah File Gambar
+                                                <input type="file" name="backgroundFile" id="editor-bg-file" accept="image/png, image/jpeg, image/jpg, image/webp" style="display: none;" onchange="document.getElementById('fileNameDisplay').innerText = this.files[0] ? this.files[0].name : 'Belum ada file dipilih'">
+                                            </label>
+                                            <span id="fileNameDisplay" style="font-size: 13px; color: var(--text-muted);">Atau</span>
+                                            <input type="url" name="backgroundUrl" id="editor-bg" class="form-control" placeholder="Masukkan URL gambar..." style="flex: 1; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; height: 42px;">
+                                        </div>
+                                    </div>
+
+                                    <div style="margin-top: 24px;">
+                                        <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; display: block;"><i class="ph ph-eye"></i> LIVE PREVIEW</label>
+                                        <div style="width: 100%; display: flex; justify-content: center; background: #2f3136; padding: 0; border-radius: 8px; border: 1px solid var(--border-subtle); overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+                                            <canvas id="liveCanvasPreview" width="1024" height="450" style="width: 100%; height: auto; aspect-ratio: 1024/450; display: block;"></canvas>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+                                        <button type="submit" class="btn btn-primary" style="height: 42px; padding: 0 24px; font-weight: 700; background: #5865F2; border-radius: 6px;">
+                                            Simpan Desain Canvas
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                    </div>
+
+                    <div class="server-tab-pane <%= (typeof currentTab !== 'undefined' && currentTab === 'announcement') ? 'active' : '' %>" id="tab-announcement">
+                        <div style="width: 100%;">
+
+                            <div style="margin-bottom: 24px;">
+                                <h2 style="font-size: 24px; font-weight: 800; margin: 0 0 6px; color: var(--text);">Pengumuman Server</h2>
+                                <p style="font-size: 14px; color: var(--text-muted); margin: 0;">Kirim pesan pengumuman resmi ke saluran server Discord Anda dengan pilihan font kustom yang menarik.</p>
+                            </div>
+
+                            <form action="/server/<%= guild.id %>/announcement" method="POST">
+
+                                <div class="compact-metric-card" style="padding: 24px; margin-bottom: 24px;">
+                                    <div class="section-header-compact" style="margin-bottom: 16px;">
+                                        <h3><i class="ph ph-paper-plane-tilt"></i> Kirim Pengumuman Instan ke Saluran Tertentu</h3>
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+                                        <div class="form-group">
+                                            <label><i class="ph ph-hash"></i> Pilih Saluran Chat / Pengumuman</label>
+                                            <select name="announcementChannelId" class="form-control" style="height: 42px; cursor: pointer;">
+                                                <option value="">-- Pilih Saluran Discord --</option>
+                                                <% channels.forEach(ch => { %>
+                                                    <option value="<%= ch.id %>" <%= config.announcementChannelId === ch.id ? 'selected' : '' %>>
+                                                        # <%= ch.name %>
+                                                    </option>
+                                                <% }) %>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label><i class="ph ph-text-aa"></i> Pilih Font Pengumuman</label>
+                                            <select name="announcementFont" id="announcementFontSelect" class="form-control" style="height: 42px; cursor: pointer;">
+                                                <option value="Discord Gothic" class="font-select-option-discord" <%= config.announcementFont === 'Discord Gothic' ? 'selected' : '' %>>DISCORD (Gothic Heavy)</option>
+                                                <option value="Roboto" class="font-select-option-roboto" <%= config.announcementFont === 'Roboto' ? 'selected' : '' %>>Roboto</option>
+                                                <option value="Open Sans" class="font-select-option-opensans" <%= config.announcementFont === 'Open Sans' ? 'selected' : '' %>>Open Sans</option>
+                                                <option value="Google Sans" class="font-select-option-googlesans" <%= config.announcementFont === 'Google Sans' ? 'selected' : '' %>>Google Sans</option>
+                                                <option value="Inter" class="font-select-option-inter" <%= (config.announcementFont || 'Inter') === 'Inter' ? 'selected' : '' %>>Inter</option>
+                                                <option value="Montserrat" class="font-select-option-montserrat" <%= config.announcementFont === 'Montserrat' ? 'selected' : '' %>>Montserrat</option>
+                                                <option value="Poppins" class="font-select-option-poppins" <%= config.announcementFont === 'Poppins' ? 'selected' : '' %>>Poppins</option>
+                                                <option value="Lato" class="font-select-option-lato" <%= config.announcementFont === 'Lato' ? 'selected' : '' %>>Lato</option>
+                                                <option value="Space Grotesk" class="font-select-option-spacegrotesk" <%= config.announcementFont === 'Space Grotesk' ? 'selected' : '' %>>Space Grotesk</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group" style="margin-top: 8px;">
+                                        <label>Isi Pesan Pengumuman</label>
+                                        <textarea name="announcementMessage" id="announcementMessageInput" class="form-control" rows="4" placeholder="Tuliskan isi pengumuman yang ingin dikirimkan ke saluran Discord terpilih..."></textarea>
+                                    </div>
+
+                                    <div style="margin-top: 10px; padding: 14px; background: var(--bg-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                                        <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px;">
+                                            Live Font Preview Teks Pengumuman:
+                                        </div>
+                                        <div id="announcementFontPreviewText" style="font-size: 14px; color: var(--text); min-height: 24px;">
+                                            Tuliskan pesan di atas untuk melihat preview font...
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap;">
+                                        <button type="submit" name="action" value="save" class="btn btn-secondary" style="height: 42px; padding: 0 18px;">
+                                            <i class="ph ph-floppy-disk"></i> Simpan Pengaturan Saja
+                                        </button>
+                                        <button type="submit" name="action" value="send" class="btn btn-primary" style="height: 42px; padding: 0 20px;">
+                                            <i class="ph ph-paper-plane-tilt"></i> Kirim Pengumuman Sekarang
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="server-tab-pane <%= (typeof currentTab !== 'undefined' && currentTab === 'structure') ? 'active' : '' %>" id="tab-structure">
+                        <div style="width: 100%;">
+
+                            <div class="discord-tree-container">
+
+                                <div class="discord-tree-header">
+                                    <div class="discord-tree-title">
+                                        <% if (guild.iconURL()) { %>
+                                            <img src="<%= guild.iconURL({ extension: 'png' }) %>" alt="Guild Icon" style="width: 28px; height: 28px; border-radius: 50%;">
+                                        <% } else { %>
+                                            <i class="ph ph-house" style="font-size: 20px;"></i>
+                                        <% } %>
+                                        <span><%= guild.name %></span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <button type="button" class="btn btn-secondary" onclick="openModal('createCategoryModal')" style="height: 34px; font-size: 12px; padding: 0 10px;">
+                                            <i class="ph ph-folder-plus"></i> + Kategori
+                                        </button>
+                                        <button type="button" class="btn btn-primary" onclick="openModal('createChannelModal')" style="height: 34px; font-size: 12px; padding: 0 10px;">
+                                            <i class="ph ph-plus-circle"></i> + Saluran
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; display: flex; align-items: center; gap: 6px;">
+                                    <i class="ph ph-hand-grabbing" style="font-size: 16px; color: var(--accent-purple);"></i>
+                                    <span>Gunakan panah ↑ ↓ untuk memindahkan saluran satu posisi, atau tahan ikon titik ⠿ lalu geser. Perubahan disimpan otomatis ke Discord.</span>
+                                </div>
+
+                                <% if (unparentedChannels && unparentedChannels.length > 0) { %>
+                                    <div class="discord-channel-list" style="margin-bottom: 16px; min-height: 24px;" id="unparented-list" data-category-id="">
+                                        <% unparentedChannels.forEach(ch => { %>
+                                            <div class="discord-channel-item" draggable="true" data-id="<%= ch.id %>">
+                                                <div class="discord-channel-left">
+                                                    <i class="ph ph-dots-six-vertical" style="cursor: grab; color: var(--text-muted); font-size: 16px;" title="Tahan & Geser (Drag)"></i>
+                                                    <% if (ch.isVoice) { %>
+                                                        <i class="ph ph-speaker-high"></i>
+                                                    <% } else { %>
+                                                        <i class="ph ph-hash"></i>
+                                                    <% } %>
+                                                    <span><%= ch.name %></span>
+                                                </div>
+                                                <div class="discord-channel-actions">
+                                                    <button type="button" class="channel-btn-icon" onclick="moveChannel(this, 'up')" title="Geser ke atas" aria-label="Geser ke atas"><i class="ph ph-arrow-up"></i></button>
+                                                    <button type="button" class="channel-btn-icon" onclick="moveChannel(this, 'down')" title="Geser ke bawah" aria-label="Geser ke bawah"><i class="ph ph-arrow-down"></i></button>
+                                                    <form action="/server/<%= guild.id %>/channel/<%= ch.id %>/delete" method="POST" style="display: inline;" onsubmit="return confirm('Hapus saluran #<%= ch.name %>?');">
+                                                        <button type="submit" class="channel-btn-icon delete" title="Hapus Saluran">
+                                                            <i class="ph ph-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        <% }) %>
+                                    </div>
+                                <% } %>
+
+                                <% if (categories && categories.length > 0) { %>
+                                    <% categories.forEach(cat => { %>
+                                        <div class="discord-tree-category" data-category-id="<%= cat.id %>">
+                                            <div class="discord-category-bar">
+                                                <div class="discord-category-left">
+                                                    <i class="ph ph-caret-down"></i>
+                                                    <span><%= cat.name %></span>
+                                                    <span style="font-size: 10px; opacity: 0.7;">(<%= cat.channels.length %>)</span>
+                                                </div>
+                                                <div class="discord-category-actions">
+                                                    <button type="button" class="channel-btn-icon" onclick="openChannelModalWithCategory('<%= cat.id %>', '<%= cat.name %>')" title="Tambah Saluran ke Kategori Ini">
+                                                        <i class="ph ph-plus"></i>
+                                                    </button>
+                                                    <form action="/server/<%= guild.id %>/channel/<%= cat.id %>/delete" method="POST" style="display: inline;" onsubmit="return confirm('Hapus kategori <%= cat.name %> beserta seluruh isinya?');">
+                                                        <button type="submit" class="channel-btn-icon delete" title="Hapus Kategori">
+                                                            <i class="ph ph-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+
+                                            <div class="discord-channel-list category-channel-dropzone" style="min-height: 28px;" data-category-id="<%= cat.id %>">
+                                                <% if (cat.channels.length === 0) { %>
+                                                    <div style="font-size: 11px; color: var(--text-muted); padding: 6px 12px; font-style: italic;">
+                                                        Belum ada saluran di dalam kategori ini. Tarik saluran ke sini untuk memindahkannya.
+                                                    </div>
+                                                <% } %>
+                                                <% cat.channels.forEach(ch => { %>
+                                                    <div class="discord-channel-item" draggable="true" data-id="<%= ch.id %>">
+                                                        <div class="discord-channel-left">
+                                                            <i class="ph ph-dots-six-vertical" style="cursor: grab; color: var(--text-muted); font-size: 16px;" title="Tahan & Geser (Drag)"></i>
+                                                            <% if (ch.isVoice) { %>
+                                                                <i class="ph ph-speaker-high"></i>
+                                                            <% } else { %>
+                                                                <i class="ph ph-hash"></i>
+                                                            <% } %>
+                                                            <span><%= ch.name %></span>
+                                                        </div>
+                                                        <div class="discord-channel-actions">
+                                                            <button type="button" class="channel-btn-icon" onclick="moveChannel(this, 'up')" title="Geser ke atas" aria-label="Geser ke atas"><i class="ph ph-arrow-up"></i></button>
+                                                            <button type="button" class="channel-btn-icon" onclick="moveChannel(this, 'down')" title="Geser ke bawah" aria-label="Geser ke bawah"><i class="ph ph-arrow-down"></i></button>
+                                                            <form action="/server/<%= guild.id %>/channel/<%= ch.id %>/delete" method="POST" style="display: inline;" onsubmit="return confirm('Hapus saluran <%= ch.name %>?');">
+                                                                <button type="submit" class="channel-btn-icon delete" title="Hapus Saluran">
+                                                                    <i class="ph ph-trash"></i>
+                                                                </button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                <% }) %>
+                                            </div>
+                                        </div>
+                                    <% }) %>
+                                <% } else { %>
+                                    <div style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 13px;">
+                                        Belum ada kategori yang dibuat di server ini.
+                                    </div>
+                                <% } %>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="server-tab-pane <%= (typeof currentTab !== 'undefined' && currentTab === 'bot') ? 'active' : '' %>" id="tab-bot">
+                        <div style="width: 100%;">
+                            <div class="compact-metric-card" style="padding: 24px;">
+                                <div class="section-header-compact" style="margin-bottom: 20px;">
+                                    <h3><i class="ph ph-robot"></i> Pengaturan Profil & Nama Bot di <%= guild.name %></h3>
+                                </div>
+
+                                <div style="display: flex; align-items: center; gap: 18px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1.5px solid var(--border-subtle);">
+                                    <div style="width: 70px; height: 70px; border-radius: 50%; overflow: hidden; border: 2px solid var(--border); box-shadow: var(--shadow-sm); flex-shrink: 0; background: #000;">
+                                        <img src="/img/nero.png" alt="Bot Avatar" onerror="this.src='/assets/nero.png'" style="width: 100%; height: 100%; object-fit: cover;">
+                                    </div>
+                                    <div>
+                                        <h3 style="font-size: 17px; margin: 0 0 4px; font-weight: 700;">
+                                            <%= (botMember && botMember.nickname) ? botMember.nickname : 'ɴᴇʀᴏ ʙᴏᴛ' %>
+                                        </h3>
+                                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                            <span style="font-size: 12px; color: var(--text-muted);">Status: Online di <%= guild.name %></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <form action="/server/<%= guild.id %>/bot" method="POST">
+
+                                    <div class="form-group">
+                                        <label><i class="ph ph-identification-badge"></i> Nama / Nickname Bot di Server Ini</label>
+                                        <input type="text" name="botNickname" class="form-control" placeholder="Contoh: Nero Assistant, Nero Bot" value="<%= (botMember && botMember.nickname) ? botMember.nickname : '' %>">
+                                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                                            Mengubah nama panggilan bot khusus di server ini. Kosongkan untuk memakai nama default.
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group" style="margin-top: 14px;">
+                                        <label><i class="ph ph-article"></i> Catatan & Profil Bot di Server Ini</label>
+                                        <textarea name="botBio" class="form-control" rows="3" placeholder="Tuliskan peran bot atau deskripsi operasional di server ini..."><%= config.botBio || '' %></textarea>
+                                    </div>
+
+                                    <div style="display: flex; justify-content: flex-end; margin-top: 18px;">
+                                        <button type="submit" class="btn btn-primary" style="height: 42px; padding: 0 20px;">
+                                            <i class="ph ph-floppy-disk"></i> Simpan Pengaturan Bot
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="server-tab-pane <%= (typeof currentTab !== 'undefined' && currentTab === 'ticket') ? 'active' : '' %>" id="tab-ticket">
+                        <div style="width: 100%;">
+                            <div class="compact-metric-card" style="padding: 24px;">
+                                <div class="section-header-compact" style="margin-bottom: 20px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 12px;">
+                                        <div>
+                                            <h3 style="font-size: 18px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px;">
+                                                <i class="ph ph-ticket" style="color: #5865F2;"></i> Pengaturan Sistem Tiket Bantuan (Support Ticket)
+                                            </h3>
+                                            <p style="font-size: 13px; color: var(--text-muted); margin: 0;">
+                                                Otomatis membuat kategori dan saluran <code>#open-ticket</code> di mana anggota dapat mengklik tombol <b>Create ticket</b> untuk membuka tiket obrolan bantuan pribadi.
+                                            </p>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <span style="font-size: 12px; font-weight: 700; color: <%= (config.ticketEnabled === 1) ? '#23a55a' : 'var(--text-muted)' %>;">
+                                                <%= (config.ticketEnabled === 1) ? '● SISTEM AKTIF' : '○ NONAKTIF' %>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <% if ((typeof hasManageChannels !== 'undefined' && !hasManageChannels) || (typeof hasManageRoles !== 'undefined' && !hasManageRoles)) { %>
+                                    <div style="background: rgba(239, 68, 68, 0.1); border: 1.5px solid rgba(239, 68, 68, 0.35); border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: flex-start; gap: 12px;">
+                                        <i class="ph ph-warning-octagon" style="color: #ef4444; font-size: 24px; flex-shrink: 0; margin-top: 2px;"></i>
+                                        <div style="font-size: 13px;">
+                                            <div style="font-weight: 700; color: #ef4444; font-size: 14px; margin-bottom: 4px;">⚠️ Perhatian: Bot Belum Memiliki Izin Kelola Saluran (Manage Channels)!</div>
+                                            <div style="color: var(--text); line-height: 1.5;">
+                                                Bot tidak dapat otomatis membuat kategori <code>🎫 TIKET SUPPORT</code> atau saluran <code>#open-ticket</code> di Discord karena Role bot di server ini belum diberikan izin <b>"Manage Channels" (Kelola Saluran)</b> atau <b>"Administrator"</b>.<br>
+                                                <b>Cara Mengaktifkan di Discord:</b>
+                                                <div style="margin-top: 6px; padding: 8px 12px; background: rgba(0,0,0,0.15); border-radius: 6px; font-size: 12px;">
+                                                    Buka aplikasi Discord &rarr; Klik nama server <b><%= guild.name %></b> &rarr; <b>Server Settings (Pengaturan Server)</b> &rarr; <b>Roles (Peran)</b> &rarr; Pilih Role <b>Nero Bot</b> &rarr; Tab <b>Permissions</b> &rarr; Aktifkan <b>Manage Channels</b> atau <b>Administrator</b>.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <% } %>
+
+                                <div style="display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: var(--bg-subtle); border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 24px; flex-wrap: wrap;">
+                                    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
+                                        <i class="ph ph-folder" style="color: var(--text-muted);"></i>
+                                        <span>Kategori:</span>
+                                        <b style="color: var(--text);"><%= config.ticketCategoryName || 'TIKET SUPPORT' %></b>
+                                    </div>
+                                    <span style="color: var(--border);">|</span>
+                                    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
+                                        <i class="ph ph-hash" style="color: var(--text-muted);"></i>
+                                        <span>Saluran Panel:</span>
+                                        <b style="color: var(--text);">#<%= config.ticketChannelName || 'open-ticket' %></b>
+                                    </div>
+                                    <span style="color: var(--border);">|</span>
+                                    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
+                                        <i class="ph ph-users-three" style="color: var(--text-muted);"></i>
+                                        <span>Izin Saluran:</span>
+                                        <span class="badge" style="background: rgba(35, 165, 90, 0.15); color: #23a55a; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 4px;">Chat Dikunci (Hanya Tombol & React Emoji)</span>
+                                    </div>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; align-items: start;">
+
+                                    <div>
+                                        <form action="/server/<%= guild.id %>/ticket" method="POST">
+
+                                            <div class="form-group" style="margin-bottom: 18px;">
+                                                <label style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                                                    <i class="ph ph-shield-check"></i> Role Staf / Support Server
+                                                </label>
+                                                <select name="ticketRoleId" class="form-control" style="width: 100%; height: 42px;">
+                                                    <option value="">-- Pilih Role Staf / Support (Opsional) --</option>
+                                                    <% if (typeof roles !== 'undefined' && roles && roles.length > 0) { %>
+                                                        <% roles.forEach(r => { %>
+                                                            <option value="<%= r.id %>" <%= (config.ticketRoleId === r.id) ? 'selected' : '' %>>
+                                                                <%= r.name %>
+                                                            </option>
+                                                        <% }); %>
+                                                    <% } %>
+                                                </select>
+                                                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
+                                                    Role ini bersama Owner server akan otomatis dapat melihat, membaca, dan merespons saluran tiket privat baru (misal <code>#ticket-01</code>).
+                                                </div>
+                                            </div>
+
+                                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;">
+                                                <div class="form-group" style="margin: 0;">
+                                                    <label style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                                                        <i class="ph ph-folder"></i> Nama Kategori
+                                                    </label>
+                                                    <input type="text" name="ticketCategoryName" class="form-control" value="<%= config.ticketCategoryName || 'TIKET SUPPORT' %>" placeholder="TIKET SUPPORT">
+                                                </div>
+                                                <div class="form-group" style="margin: 0;">
+                                                    <label style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                                                        <i class="ph ph-hash"></i> Nama Saluran Panel
+                                                    </label>
+                                                    <input type="text" name="ticketChannelName" class="form-control" value="<%= config.ticketChannelName || 'open-ticket' %>" placeholder="open-ticket">
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group" style="margin-bottom: 18px;">
+                                                <label style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                                                    <i class="ph ph-text-t"></i> Judul Pesan Embed Panel
+                                                </label>
+                                                <input type="text" id="ticketTitleInput" name="ticketTitle" class="form-control" value="<%= config.ticketTitle || 'Bantuan' %>" placeholder="Bantuan">
+                                            </div>
+
+                                            <div class="form-group" style="margin-bottom: 20px;">
+                                                <label style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                                                    <i class="ph ph-chat-text"></i> Pesan / Panduan Buka Tiket
+                                                </label>
+                                                <textarea id="ticketMessageInput" name="ticketMessage" class="form-control" rows="3" placeholder="Untuk membuat tiket, silakan klik tombol Buat Tiket di bawah ini."><%= config.ticketMessage || 'Untuk membuat tiket, silakan klik tombol Buat Tiket di bawah ini.' %></textarea>
+                                            </div>
+
+                                            <div style="display: flex; gap: 12px; align-items: center;">
+                                                <button type="submit" class="btn btn-primary" style="background: #5865F2; border-color: #5865F2; color: #fff; font-weight: 700; height: 42px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px;">
+                                                    <i class="ph ph-floppy-disk"></i> Simpan & Pasang Panel Tiket
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+
+                                    <div>
+                                        <div style="font-weight: 700; font-size: 13px; margin-bottom: 8px; color: var(--text); display: flex; align-items: center; gap: 6px;">
+                                            <i class="ph ph-eye"></i> Live Preview Panel Tiket di Discord
+                                        </div>
+
+                                        <div style="background: #313338; border-radius: 8px; padding: 18px 20px; font-family: 'gg sans', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 1px solid rgba(255,255,255,0.06);">
+
+                                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+                                                <div style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #000; flex-shrink: 0;">
+                                                    <img src="/img/nero.png" alt="Nero Bot" onerror="this.src='/assets/nero.png'" style="width: 100%; height: 100%; object-fit: cover;">
+                                                </div>
+                                                <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+                                                    <span style="color: #f2f3f5; font-weight: 600; font-size: 15px;">
+                                                        <%= (botMember && botMember.nickname) ? botMember.nickname : 'Nero Bot' %>
+                                                    </span>
+                                                    <span style="background: #5865F2; color: #fff; font-size: 9.5px; font-weight: 700; padding: 1px 4.5px; border-radius: 3px; vertical-align: middle;">BOT</span>
+                                                    <span style="color: #949ba4; font-size: 12px;">Hari ini pukul 12:00</span>
+                                                </div>
+                                            </div>
+
+                                            <div style="background: #2b2d31; border-left: 4px solid #23a55a; border-radius: 4px; padding: 12px 16px; margin-bottom: 12px; max-width: 480px;">
+                                                <div id="previewTicketTitle" style="color: #f2f3f5; font-weight: 700; font-size: 15px; margin-bottom: 6px;">
+                                                    ʙᴀɴᴛᴜᴀɴ
+                                                </div>
+                                                <div id="previewTicketMessage" style="color: #dbdee1; font-size: 13.5px; line-height: 1.4; margin-bottom: 12px; word-break: break-word;">
+                                                    ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴜᴀᴛ ᴛɪᴋᴇᴛ, sɪʟᴀᴋᴀɴ ᴋʟɪᴋ ᴛᴏᴍʙᴏʟ ʙᴜᴀᴛ ᴛɪᴋᴇᴛ ᴅɪ ʙᴀᴡᴀʜ ɪɴɪ.
+                                                </div>
+                                                <div style="display: flex; align-items: center; gap: 8px; color: #949ba4; font-size: 11.5px; border-top: 1px solid rgba(255,255,255,0.04); padding-top: 8px;">
+                                                    <span>ɴᴇʀᴏ ʙᴏᴛ</span>
+                                                </div>
+                                            </div>
+
+                                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                                <button type="button" style="background: #4e5058; color: #ffffff; border: none; border-radius: 4px; padding: 8px 16px; font-size: 13.5px; font-weight: 600; cursor: default; display: inline-flex; align-items: center; gap: 8px; font-family: inherit;">
+                                                    <span>ʙᴜᴀᴛ ᴛɪᴋᴇᴛ</span>
+                                                </button>
+                                            </div>
+
+                                            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.1); font-size: 11.5px; color: #949ba4; line-height: 1.4;">
+                                                Saluran ini terkunci bagi anggota biasa (@everyone) sehingga hanya dapat mengklik tombol <b>Buat Tiket</b> atau memberi reaksi emoji. Saat diklik, saluran tiket privat baru akan dibuat otomatis.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="createCategoryModal">
+        <div class="modal-card" style="max-width: 440px;">
+            <div class="modal-header">
+                <h3><i class="ph ph-folder-plus"></i> Buat Kategori Baru</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal('createCategoryModal')">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            <form action="/server/<%= guild.id %>/category/create" method="POST">
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label>Nama Kategori</label>
+                    <input type="text" name="name" class="form-control" required placeholder="Contoh: PENGUMUMAN, GENERAL, VOICE">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createCategoryModal')">Batal</button>
+                    <button type="submit" class="btn btn-primary">Buat Kategori</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="createChannelModal">
+        <div class="modal-card" style="max-width: 460px;">
+            <div class="modal-header">
+                <h3><i class="ph ph-plus-circle"></i> Buat Saluran Baru</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal('createChannelModal')">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            <form action="/server/<%= guild.id %>/channel/create" method="POST">
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label>Nama Saluran</label>
+                    <input type="text" name="name" id="newChannelNameInput" class="form-control" required placeholder="Contoh: welcome, info, ngobrol">
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label>Tipe Saluran</label>
+                    <select name="type" class="form-control" style="height: 42px;">
+                        <option value="text">💬 Teks (Text Channel)</option>
+                        <option value="voice">🔊 Suara (Voice Channel)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label>Kategori Induk (Parent Category)</label>
+                    <select name="parentId" id="newChannelCategorySelect" class="form-control" style="height: 42px;">
+                        <option value="">-- Tanpa Kategori (Top Level) --</option>
+                        <% if (categories && categories.length > 0) { %>
+                            <% categories.forEach(cat => { %>
+                                <option value="<%= cat.id %>">📁 <%= cat.name %></option>
+                            <% }) %>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createChannelModal')">Batal</button>
+                    <button type="submit" class="btn btn-primary">Buat Saluran</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (m) {
+                m.classList.add('active');
+                m.style.display = 'flex';
+            }
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) {
+                m.classList.remove('active');
+                m.style.display = 'none';
+            }
+        }
+
+        function openChannelModalWithCategory(catId, catName) {
+            const sel = document.getElementById('newChannelCategorySelect');
+            if (sel) sel.value = catId;
+            openModal('createChannelModal');
+        }
+
+        document.querySelectorAll('.modal-backdrop').forEach(b => {
+            b.addEventListener('click', (e) => {
+                if (e.target === b) closeModal(b.id);
+            });
+        });
+
+        function switchServerTab(targetTab) {
+            const navCards = document.querySelectorAll('.server-nav-card');
+            const tabPanes = document.querySelectorAll('.server-tab-pane');
+            if (![...tabPanes].some(pane => pane.id === 'tab-' + targetTab)) targetTab = 'welcome';
+
+            navCards.forEach(c => {
+                if (c.dataset.tab === targetTab) c.classList.add('active');
+                else c.classList.remove('active');
+            });
+
+            tabPanes.forEach(p => {
+                if (p.id === 'tab-' + targetTab) {
+                    p.classList.add('active');
+                    p.style.display = 'block';
+                } else {
+                    p.classList.remove('active');
+                    p.style.display = 'none';
+                }
+            });
+
+            try {
+                const url = new URL(window.location);
+                url.searchParams.set('tab', targetTab);
+                window.history.replaceState({}, '', url);
+            } catch(e) {}
+        }
+
+        async function toggleFeature(feature, checkbox) {
+            const isChecked = checkbox.checked;
+            try {
+                const res = await fetch('/server/<%= guild.id %>/toggle/' + feature, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ enabled: isChecked })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    alert('Gagal: ' + (data.error || 'Terjadi kesalahan'));
+                    checkbox.checked = !isChecked;
+                } else if (feature === 'ticket' && isChecked) {
+                    alert('Sukses! Kategori "TIKET SUPPORT" dan saluran "#open-ticket" berhasil dibuat di server Discord!');
+                    window.location.reload();
+                }
+            } catch (err) {
+                console.error('[TOGGLE ERROR]', err);
+                alert('Koneksi bermasalah saat menyimpan status fitur.');
+                checkbox.checked = !isChecked;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentTab = "<%= (typeof currentTab !== 'undefined' ? currentTab : 'welcome') %>";
+            switchServerTab(currentTab);
+        });
+
+        (function() {
+            const fontSelect = document.getElementById('announcementFontSelect');
+            const msgInput = document.getElementById('announcementMessageInput');
+            const previewText = document.getElementById('announcementFontPreviewText');
+
+            function updateAnnouncementPreview() {
+                if (!previewText) return;
+                const font = fontSelect ? fontSelect.value : 'Inter';
+                const text = msgInput && msgInput.value.trim() ? msgInput.value.trim() : 'Contoh: Pengumuman server Nero Bot akan tampil dengan font ini...';
+
+                previewText.style.fontFamily = `"${font}", sans-serif`;
+                previewText.textContent = text;
+            }
+
+            if (fontSelect) fontSelect.addEventListener('change', updateAnnouncementPreview);
+            if (msgInput) msgInput.addEventListener('input', updateAnnouncementPreview);
+            updateAnnouncementPreview();
+        })();
+
+        (function() {
+            const titleInput = document.getElementById('ticketTitleInput');
+            const msgInput = document.getElementById('ticketMessageInput');
+            const prevTitle = document.getElementById('previewTicketTitle');
+            const prevMsg = document.getElementById('previewTicketMessage');
+
+            function toSmallCapsClient(text) {
+                if (!text) return '';
+                const chars = {
+                    'a': 'ᴀ', 'b': 'ʙ', 'c': 'ᴄ', 'd': 'ᴅ', 'e': 'ᴇ', 'f': 'ꜰ', 'g': 'ɢ', 'h': 'ʜ', 'i': 'ɪ', 'j': 'ᴊ',
+                    'k': 'ᴋ', 'l': 'ʟ', 'm': 'ᴍ', 'n': 'ɴ', 'o': 'ᴏ', 'p': 'ᴘ', 'q': 'ǫ', 'r': 'ʀ', 's': 's', 't': 'ᴛ',
+                    'u': 'ᴜ', 'v': 'ᴠ', 'w': 'ᴡ', 'x': 'x', 'y': 'ʏ', 'z': 'ᴢ',
+                    'A': 'ᴀ', 'B': 'ʙ', 'C': 'ᴄ', 'D': 'ᴅ', 'E': 'ᴇ', 'F': 'ꜰ', 'G': 'ɢ', 'H': 'ʜ', 'I': 'ɪ', 'J': 'ᴊ',
+                    'K': 'ᴋ', 'L': 'ʟ', 'M': 'ᴍ', 'N': 'ɴ', 'O': 'ᴏ', 'P': 'ᴘ', 'Q': 'ǫ', 'R': 'ʀ', 'S': 's', 'T': 'ᴛ',
+                    'U': 'ᴜ', 'V': 'ᴠ', 'W': 'ᴡ', 'X': 'x', 'Y': 'ʏ', 'Z': 'ᴢ'
+                };
+                return text.split('').map(c => chars[c] || c).join('');
+            }
+
+            function updateTicketPreview() {
+                if (prevTitle && titleInput) {
+                    prevTitle.textContent = toSmallCapsClient(titleInput.value.trim() || 'Bantuan');
+                }
+                if (prevMsg && msgInput) {
+                    prevMsg.textContent = toSmallCapsClient(msgInput.value.trim() || 'Untuk membuat tiket, silakan klik tombol Buat Tiket di bawah ini.');
+                }
+            }
+
+            if (titleInput) titleInput.addEventListener('input', updateTicketPreview);
+            if (msgInput) msgInput.addEventListener('input', updateTicketPreview);
+            updateTicketPreview();
+        })();
+
+        (function() {
+            let draggedItem = null;
+            let dragOrigin = null;
+
+            window.moveChannel = async function(button, direction) {
+                const item = button.closest('.discord-channel-item');
+                const list = item && item.closest('.discord-channel-list');
+                if (!item || !list) return;
+                const sibling = direction === 'up' ? item.previousElementSibling : item.nextElementSibling;
+                if (!sibling || !sibling.classList.contains('discord-channel-item')) return;
+
+                if (direction === 'up') list.insertBefore(item, sibling);
+                else list.insertBefore(sibling, item);
+
+                try {
+                    const response = await fetch(`/server/<%= guild.id %>/channel/${item.dataset.id}/move`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ direction })
+                    });
+                    const result = await response.json();
+                    if (!response.ok || !result.success) throw new Error(result.error || 'Terjadi kesalahan');
+                } catch (error) {
+                    if (direction === 'up') list.insertBefore(sibling, item);
+                    else list.insertBefore(item, sibling);
+                    showReorderToast('❌ Gagal menyimpan: ' + error.message, '#EF4444');
+                }
+            };
+
+            function getDragAfterElement(container, y) {
+                const draggableElements = [...container.querySelectorAll('.discord-channel-item:not(.dragging)')];
+                return draggableElements.reduce((closest, child) => {
+                    const box = child.getBoundingClientRect();
+                    const offset = y - box.top - box.height / 2;
+                    if (offset < 0 && offset > closest.offset) {
+                        return { offset: offset, element: child };
+                    } else {
+                        return closest;
+                    }
+                }, { offset: Number.NEGATIVE_INFINITY }).element;
+            }
+
+            const draggables = document.querySelectorAll('.discord-channel-item');
+            draggables.forEach(item => {
+                item.addEventListener('dragstart', (e) => {
+                    draggedItem = item;
+                    dragOrigin = {
+                        list: item.parentElement,
+                        nextSibling: item.nextElementSibling
+                    };
+                    item.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', item.dataset.id);
+                });
+
+                item.addEventListener('dragend', () => {
+                    item.classList.remove('dragging');
+                    document.querySelectorAll('.discord-channel-item').forEach(d => d.classList.remove('drag-over'));
+                    const movedItem = draggedItem;
+                    const origin = dragOrigin;
+                    const targetList = movedItem && movedItem.parentElement;
+                    const order = targetList ? [...targetList.querySelectorAll('.discord-channel-item')].map(channel => channel.dataset.id) : [];
+                    draggedItem = null;
+                    dragOrigin = null;
+                    if (movedItem && targetList && origin) {
+                        saveNewOrder({
+                            channelId: movedItem.dataset.id,
+                            parentId: targetList.dataset.categoryId || null,
+                            orderedIds: order,
+                            originList: origin.list,
+                            originNextSibling: origin.nextSibling
+                        });
+                    }
+                });
+            });
+
+            const containers = document.querySelectorAll('.discord-channel-list');
+            containers.forEach(container => {
+                container.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (!draggedItem) return;
+
+                    const afterElement = getDragAfterElement(container, e.clientY);
+                    if (afterElement == null) {
+                        container.appendChild(draggedItem);
+                    } else {
+                        container.insertBefore(draggedItem, afterElement);
+                    }
+                });
+
+                container.addEventListener('dragenter', (e) => {
+                    e.preventDefault();
+                });
+            });
+
+            async function saveNewOrder(change) {
+                try {
+                    const res = await fetch('/server/<%= guild.id %>/channels/reorder', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            channelId: change.channelId,
+                            parentId: change.parentId,
+                            orderedIds: change.orderedIds
+                        })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) throw new Error(data.error || 'Terjadi kesalahan');
+                } catch (err) {
+                    console.error('[REORDER ERROR]', err);
+                    if (change.originNextSibling && change.originNextSibling.parentElement === change.originList) {
+                        change.originList.insertBefore(document.querySelector(`.discord-channel-item[data-id="${change.channelId}"]`), change.originNextSibling);
+                    } else {
+                        const item = document.querySelector(`.discord-channel-item[data-id="${change.channelId}"]`);
+                        if (item) change.originList.appendChild(item);
+                    }
+                    showReorderToast('❌ Gagal menyimpan: ' + err.message, '#EF4444');
+                }
+            }
+
+            function showReorderToast(msg, bg) {
+                let toast = document.getElementById('channel-reorder-toast');
+                if (!toast) {
+                    toast = document.createElement('div');
+                    toast.id = 'channel-reorder-toast';
+                    toast.style.position = 'fixed';
+                    toast.style.bottom = '24px';
+                    toast.style.right = '24px';
+                    toast.style.padding = '10px 18px';
+                    toast.style.borderRadius = 'var(--radius-sm)';
+                    toast.style.color = '#fff';
+                    toast.style.fontSize = '13px';
+                    toast.style.fontWeight = '700';
+                    toast.style.boxShadow = 'var(--shadow-lg)';
+                    toast.style.zIndex = '9999';
+                    toast.style.transition = 'all 0.3s ease';
+                    document.body.appendChild(toast);
+                }
+                toast.textContent = msg;
+                toast.style.background = bg;
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateY(0)';
+                clearTimeout(toast._timer);
+                toast._timer = setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(10px)';
+                }, 3500);
+            }
+        })();
+
+        (function() {
+            const canvas = document.getElementById('welcomeCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const bgInput = document.getElementById('bgInput');
+            const fontSelect = document.getElementById('welcomeFontSelect');
+            const colOverlayMain = document.getElementById('colOverlayMain');
+            const colOverlayBorder = document.getElementById('colOverlayBorder');
+            const colBand = document.getElementById('colBand');
+            const colBorderIcon = document.getElementById('colBorderIcon');
+            const colTextWelcome = document.getElementById('colTextWelcome');
+            const colTextUsername = document.getElementById('colTextUsername');
+            const colTextMember = document.getElementById('colTextMember');
+            const colTextGuild = document.getElementById('colTextGuild');
+            const msgInput = document.getElementById('welcomeMessageInput');
+            const renderedMsg = document.getElementById('renderedTextMessage');
+
+            const guildName = <%- JSON.stringify(guild.name) %>;
+            const guildIconUrl = <%- JSON.stringify(guild.iconURL({ extension: 'png' }) || 'https://i.ibb.co/G5mJZxs/rin.jpg') %>;
+            const userAvatarUrl = <%- JSON.stringify(user.avatarUrl || 'https://i.ibb.co/1s8T3sY/48f7ce63c7aa.jpg') %>;
+
+            const bgImg = new Image();
+            bgImg.crossOrigin = 'anonymous';
+            const avatarImg = new Image();
+            avatarImg.crossOrigin = 'anonymous';
+            const iconImg = new Image();
+            iconImg.crossOrigin = 'anonymous';
+
+            avatarImg.src = userAvatarUrl;
+            iconImg.src = guildIconUrl;
+
+            function updateTextPreview() {
+                if (!msgInput || !renderedMsg) return;
+                let text = msgInput.value || '';
+                text = text.replace(/{user}/g, '<span style="color: #6366F1; font-weight: 700;">@<%= user.username %></span>');
+                renderedMsg.innerHTML = text.replace(/\n/g, '<br>');
+            }
+
+            function drawCard() {
+                if (!canvas || !ctx) return;
+                if (!colOverlayMain || !colOverlayBorder || !colBand || !colBorderIcon || !colTextWelcome || !colTextUsername || !colTextMember || !colTextGuild) return;
+                ctx.clearRect(0, 0, 1024, 450);
+
+                const activeFont = fontSelect ? fontSelect.value : 'Plus Jakarta Sans';
+
+                if (bgImg.complete && bgImg.naturalWidth > 0) {
+                    ctx.drawImage(bgImg, 0, 0, 1024, 450);
+                } else {
+                    ctx.fillStyle = '#222';
+                    ctx.fillRect(0, 0, 1024, 450);
+                }
+
+                ctx.fillStyle = colOverlayMain.value;
+                ctx.beginPath();
+                ctx.moveTo(730, 0);
+                ctx.lineTo(1024, 0);
+                ctx.lineTo(1024, 450);
+                ctx.lineTo(0, 450);
+                ctx.lineTo(0, 340);
+                ctx.lineTo(320, 340);
+                ctx.lineTo(360, 410);
+                ctx.lineTo(440, 410);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = colOverlayBorder.value;
+                ctx.lineWidth = 14;
+                ctx.beginPath();
+                ctx.moveTo(730, 0);
+                ctx.lineTo(440, 410);
+                ctx.lineTo(360, 410);
+                ctx.lineTo(320, 340);
+                ctx.lineTo(0, 340);
+                ctx.stroke();
+
+                ctx.fillStyle = colBand.value;
+                ctx.beginPath();
+                ctx.moveTo(730, 0);
+                ctx.lineTo(950, 0);
+                ctx.lineTo(660, 410);
+                ctx.lineTo(440, 410);
+                ctx.closePath();
+                ctx.fill();
+
+                const avatarRadius = 125;
+                const avatarX = 190;
+                const avatarY = 175;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(avatarX, avatarY, avatarRadius, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+                if (avatarImg.complete && avatarImg.naturalWidth > 0) {
+                    ctx.drawImage(avatarImg, avatarX - avatarRadius, avatarY - avatarRadius, avatarRadius * 2, avatarRadius * 2);
+                }
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.arc(avatarX, avatarY, avatarRadius, 0, Math.PI * 2);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 10;
+                ctx.stroke();
+
+                const guildRadius = 75;
+                const guildX = 900;
+                const guildY = 250;
+
+                ctx.beginPath();
+                ctx.arc(guildX, guildY, guildRadius + 10, 0, Math.PI * 2);
+                ctx.fillStyle = colBorderIcon.value;
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(guildX, guildY, guildRadius, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+                if (iconImg.complete && iconImg.naturalWidth > 0) {
+                    ctx.drawImage(iconImg, guildX - guildRadius, guildY - guildRadius, guildRadius * 2, guildRadius * 2);
+                }
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.arc(guildX, guildY, guildRadius, 0, Math.PI * 2);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 6;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(695, 205);
+                const angle = Math.atan2(-410, 290);
+                ctx.rotate(angle);
+
+                ctx.font = `900 48px "${activeFont}", Impact, sans-serif`;
+                ctx.fillStyle = colTextWelcome.value;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('WELCOME TO', 0, 0);
+                ctx.restore();
+
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+
+                function getScaledFont(text, fontFace, maxFontSize, maxWidth) {
+                    let fontSize = maxFontSize;
+                    ctx.font = `900 ${fontSize}px "${fontFace}"`;
+                    while (ctx.measureText(text).width > maxWidth && fontSize > 15) {
+                        fontSize -= 2;
+                        ctx.font = `900 ${fontSize}px "${fontFace}"`;
+                    }
+                    return ctx.font;
+                }
+
+                const usernameText = 'DIDIN CODE';
+                ctx.font = getScaledFont(usernameText, activeFont, 60, 280);
+                ctx.fillStyle = colTextUsername.value;
+                ctx.fillText(usernameText, 15, 395);
+
+                ctx.beginPath();
+                ctx.moveTo(10, 415);
+                ctx.lineTo(290, 415);
+                ctx.lineTo(315, 445);
+                ctx.lineTo(370, 445);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.font = `bold 24px "${activeFont}", Arial, sans-serif`;
+                ctx.fillStyle = colTextMember.value;
+                ctx.fillText(`- 42TH MEMBER !`, 10, 440);
+
+                const guildNameText = guildName.toUpperCase();
+                ctx.font = getScaledFont(guildNameText, activeFont, 45, 280);
+                ctx.fillStyle = colTextGuild.value;
+                ctx.textAlign = 'right';
+                ctx.fillText(guildNameText, 1000, 395);
+
+                const infoX = 970;
+                const infoY = 60;
+                ctx.beginPath();
+                ctx.arc(infoX, infoY, 25, 0, Math.PI * 2);
+                ctx.fillStyle = colBand.value;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(infoX, infoY, 25, 0, Math.PI * 2);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.font = 'bold 28px Arial';
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('i', infoX, infoY);
+            }
+
+            bgImg.onload = drawCard;
+            avatarImg.onload = drawCard;
+            iconImg.onload = drawCard;
+
+            bgImg.src = bgInput.value || 'https://i.ibb.co/4YBNyvP/images-76.jpg';
+
+            [bgInput, fontSelect, colOverlayMain, colOverlayBorder, colBand, colBorderIcon, colTextWelcome, colTextUsername, colTextMember, colTextGuild].forEach(input => {
+                if (input) {
+                    input.addEventListener('input', () => {
+                        if (input === bgInput) {
+                            bgImg.src = bgInput.value;
+                        }
+                        drawCard();
+                    });
+                    if (input === fontSelect) {
+                        input.addEventListener('change', drawCard);
+                    }
+                }
+            });
+
+            const PRESET_COLORS = [
+                '#23a55a', '#00a8fc', '#9b59b6', '#eb459e', '#f1c40f',
+                '#e67e22', '#ed4245', '#95a5a6', '#546e7a', '#ffffff'
+            ];
+
+            document.querySelectorAll('.swatch-picker-item').forEach(item => {
+                const input = item.querySelector('input[type="color"]');
+                const previewBox = item.querySelector('.swatch-preview-box');
+                const matrix = item.querySelector('.swatch-dots-matrix');
+                if (!input || !previewBox || !matrix) return;
+
+                const syncColorState = (hex) => {
+                    if (!hex) return;
+                    previewBox.style.backgroundColor = hex;
+                    matrix.querySelectorAll('.swatch-dot').forEach(dot => {
+                        if (dot.dataset.color.toLowerCase() === hex.toLowerCase()) {
+                            dot.classList.add('is-active');
+                        } else {
+                            dot.classList.remove('is-active');
+                        }
+                    });
+                };
+
+                matrix.innerHTML = PRESET_COLORS.map(color => {
+                    const isActive = (input.value || '').toLowerCase() === color.toLowerCase();
+                    return `<button type="button" class="swatch-dot ${isActive ? 'is-active' : ''}" data-color="${color}" style="background-color: ${color};" title="${color}"></button>`;
+                }).join('');
+
+                matrix.addEventListener('click', (e) => {
+                    const dot = e.target.closest('.swatch-dot');
+                    if (!dot) return;
+                    const chosen = dot.dataset.color;
+                    input.value = chosen;
+                    syncColorState(chosen);
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                });
+
+                input.addEventListener('input', () => {
+                    syncColorState(input.value);
+                });
+
+                syncColorState(input.value);
+            });
+
+            if (msgInput) {
+                msgInput.addEventListener('input', updateTextPreview);
+                updateTextPreview();
+            }
+
+            drawCard();
+        })();
+</script>
+
+<script>
+    const serverConfig = <%- JSON.stringify(config || {}) %>;
+
+    function openCanvasEditor(type) {
+        document.getElementById('canvas-menu-container').style.display = 'none';
+        document.getElementById('canvas-editor-container').style.display = 'block';
+        document.getElementById('editor-type').value = type;
+
+        let title = '';
+        if(type === 'welcome') title = 'Pesan Bergabung (Welcome)';
+        if(type === 'goodbye') title = 'Pesan Keluar (Goodbye)';
+        if(type === 'ban') title = 'Pesan Ban';
+        if(type === 'nitro') title = 'Pesan Boost Nitro';
+        document.getElementById('editor-title-text').innerText = 'Edit ' + title;
+
+        document.getElementById('editor-channel').value = serverConfig[type+'ChannelId'] || '';
+        document.getElementById('editor-message').value = serverConfig[type+'Message'] || '';
+        document.getElementById('editor-bg').value = serverConfig[type+'BackgroundUrl'] || '';
+
+        document.getElementById('colOverlayMain').value = serverConfig.colorOverlayMain || '#1A1C20';
+        document.getElementById('colOverlayBorder').value = serverConfig.colorOverlayBorder || '#2b2d31';
+        document.getElementById('colTextWelcome').value = serverConfig.colorTextWelcome || '#ffffff';
+        document.getElementById('colTextUsername').value = serverConfig.colorTextUsername || '#ffffff';
+
+        drawPreview();
+    }
+
+    function closeCanvasEditor() {
+        document.getElementById('canvas-editor-container').style.display = 'none';
+        document.getElementById('canvas-menu-container').style.display = 'block';
+    }
+
+    const cvs = document.getElementById('liveCanvasPreview');
+    const ctx = cvs ? cvs.getContext('2d') : null;
+
+    window.avatarImgLoaded = new Image();
+    window.avatarImgLoaded.crossOrigin = "Anonymous";
+    window.avatarImgLoaded.src = 'https://wsrv.nl/?url=' + encodeURIComponent('https://i.ibb.co/1s8T3sY/48f7ce63c7aa.jpg');
+    window.avatarImgLoaded.onload = () => { if (ctx) drawPreview(); };
+
+    window.guildImgLoaded = new Image();
+    window.guildImgLoaded.crossOrigin = "Anonymous";
+    window.guildImgLoaded.src = 'https://wsrv.nl/?url=' + encodeURIComponent('https://i.ibb.co/G5mJZxs/rin.jpg');
+    window.guildImgLoaded.onload = () => { if (ctx) drawPreview(); };
+
+    function drawPreview() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+        const bgFileInput = document.getElementById('editor-bg-file');
+        const bgUrlInput = document.getElementById('editor-bg').value;
+        let finalBgSrc = '';
+
+        if (bgFileInput && bgFileInput.files && bgFileInput.files[0]) {
+            finalBgSrc = URL.createObjectURL(bgFileInput.files[0]);
+        } else if (bgUrlInput) {
+            finalBgSrc = 'https://wsrv.nl/?url=' + encodeURIComponent(bgUrlInput);
+        } else {
+            finalBgSrc = 'https://wsrv.nl/?url=' + encodeURIComponent('https://i.ibb.co/4YBNyvP/images-76.jpg');
+        }
+
+        const colOverlay = document.getElementById('colOverlayMain').value || '#1A1C20';
+        const colBorder = document.getElementById('colOverlayBorder').value || '#ffffff';
+        const colTitle = document.getElementById('colTextWelcome').value || '#ffffff';
+        const colName = document.getElementById('colTextUsername').value || '#ffffff';
+        const type = document.getElementById('editor-type').value.toUpperCase();
+        const fontName = document.getElementById('editor-font').value || 'Plus Jakarta Sans';
+
+        const img = new Image();
+        img.crossOrigin = "Anonymous";
+        img.src = finalBgSrc;
+        img.onload = () => {
+            ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
+            drawOverlays(colOverlay, colBorder, colTitle, colName, type, fontName);
+        };
+        img.onerror = () => {
+            ctx.fillStyle = '#2f3136';
+            ctx.fillRect(0, 0, cvs.width, cvs.height);
+            drawOverlays(colOverlay, colBorder, colTitle, colName, type, fontName);
+        }
+    }
+
+    function drawOverlays(colOverlay, colBorder, colTitle, colName, type, fontName) {
+        const bandColor = '#111214';
+        const borderGuildIconOuter = '#111214';
+
+        let mainTitle = 'WELCOME TO';
+        let subText = '- 123TH MEMBER !';
+        if (type === 'GOODBYE') {
+            mainTitle = 'GOODBYE';
+            subText = '- LEFT THE SERVER !';
+        } else if (type === 'BAN') {
+            mainTitle = 'BANNED FROM';
+            subText = '- RULE BREAKER !';
+        } else if (type === 'NITRO') {
+            mainTitle = 'SERVER BOOST';
+            subText = '- 10 BOOSTS !';
+        }
+
+        ctx.fillStyle = colOverlay;
+        ctx.beginPath();
+        ctx.moveTo(730, 0);
+        ctx.lineTo(1024, 0);
+        ctx.lineTo(1024, 450);
+        ctx.lineTo(0, 450);
+        ctx.lineTo(0, 340);
+        ctx.lineTo(320, 340);
+        ctx.lineTo(360, 410);
+        ctx.lineTo(440, 410);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = colBorder;
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(730, 0);
+        ctx.lineTo(440, 410);
+        ctx.lineTo(360, 410);
+        ctx.lineTo(320, 340);
+        ctx.lineTo(0, 340);
+        ctx.stroke();
+
+        ctx.fillStyle = bandColor;
+        ctx.beginPath();
+        ctx.moveTo(730, 0);
+        ctx.lineTo(950, 0);
+        ctx.lineTo(660, 410);
+        ctx.lineTo(440, 410);
+        ctx.closePath();
+        ctx.fill();
+
+        const avatarRadius = 125, avatarX = 190, avatarY = 175;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(avatarX, avatarY, avatarRadius, 0, Math.PI * 2);
+        ctx.fillStyle = '#1A1C20';
+        ctx.fill();
+        ctx.clip();
+        if(window.avatarImgLoaded && window.avatarImgLoaded.complete && window.avatarImgLoaded.naturalWidth > 0) {
+            ctx.drawImage(window.avatarImgLoaded, avatarX - avatarRadius, avatarY - avatarRadius, avatarRadius * 2, avatarRadius * 2);
+        }
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(avatarX, avatarY, avatarRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 10;
+        ctx.stroke();
+
+        const guildRadius = 75, guildX = 900, guildY = 250;
+        ctx.beginPath();
+        ctx.arc(guildX, guildY, guildRadius + 10, 0, Math.PI * 2);
+        ctx.fillStyle = borderGuildIconOuter;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(guildX, guildY, guildRadius, 0, Math.PI * 2);
+        ctx.fillStyle = '#1A1C20';
+        ctx.fill();
+        ctx.clip();
+        if(window.guildImgLoaded && window.guildImgLoaded.complete && window.guildImgLoaded.naturalWidth > 0) {
+            ctx.drawImage(window.guildImgLoaded, guildX - guildRadius, guildY - guildRadius, guildRadius * 2, guildRadius * 2);
+        }
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(guildX, guildY, guildRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(695, 205);
+        const angle = Math.atan2(-410, 290);
+        ctx.rotate(angle);
+
+        ctx.font = '900 48px "' + fontName + '", Impact, sans-serif';
+        ctx.fillStyle = colTitle;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(mainTitle, 0, 0);
+        ctx.restore();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+
+        function getScaledFont(text, fontFace, maxFontSize, maxWidth) {
+            let fontSize = maxFontSize;
+            ctx.font = '900 ' + fontSize + 'px ' + fontFace;
+            while (ctx.measureText(text).width > maxWidth && fontSize > 15) {
+                fontSize -= 2;
+                ctx.font = '900 ' + fontSize + 'px ' + fontFace;
+            }
+            return ctx.font;
+        }
+
+        const usernameText = 'USERNAME';
+        ctx.font = getScaledFont(usernameText, '"' + fontName + '", Impact, sans-serif', 60, 280);
+        ctx.fillStyle = colName;
+        ctx.fillText(usernameText, 15, 395);
+
+        ctx.beginPath();
+        ctx.moveTo(10, 415);
+        ctx.lineTo(290, 415);
+        ctx.lineTo(315, 445);
+        ctx.lineTo(370, 445);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.font = 'bold 24px "' + fontName + '", Arial, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(subText, 10, 440);
+
+        const guildNameText = 'SERVER NAME';
+        ctx.font = getScaledFont(guildNameText, '"' + fontName + '", Impact, sans-serif', 45, 280);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'right';
+        ctx.fillText(guildNameText, 1000, 395);
+
+        const infoX = 970, infoY = 60;
+        ctx.beginPath();
+        ctx.arc(infoX, infoY, 25, 0, Math.PI * 2);
+        ctx.fillStyle = bandColor;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(infoX, infoY, 25, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.font = 'bold 28px Arial';
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('i', infoX, infoY);
+    }
+
+    document.querySelectorAll('#canvas-editor-container input, #canvas-editor-container select, .color-dot-picker').forEach(el => {
+        el.addEventListener('input', drawPreview);
+        el.addEventListener('change', drawPreview);
+    });
+
+    document.querySelectorAll('.color-dot-picker').forEach(dot => {
+        dot.addEventListener('click', function() {
+            const container = this.parentElement;
+            const hiddenInput = container.querySelector('input[type="color"]');
+            if (hiddenInput) {
+
+                const color = this.style.backgroundColor;
+                if (color && color !== 'transparent') {
+
+                    let hex = color;
+                    if (color.startsWith('rgb')) {
+                        const rgb = color.match(/\d+/g);
+                        hex = '#' + rgb.map(x => parseInt(x).toString(16).padStart(2, '0')).join('');
+                    }
+                    hiddenInput.value = hex;
+                    drawPreview();
+                } else {
+                    hiddenInput.click();
+                }
+            }
+        });
+    });
+
+    document.querySelectorAll('input[type="color"]').forEach(input => {
+        input.addEventListener('input', drawPreview);
+    });
+</script>
+
+</body>
+</html>

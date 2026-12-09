@@ -1,0 +1,8 @@
+node_modules/
+.env
+*.log
+.pm2/
+config.js
+database.json
+web_database.sqlite
+website/database.sqlite

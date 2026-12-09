@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - Nero Bot</title>
+    <link rel="icon" type="image/png" href="/img/nero.png">
+    <link rel="stylesheet" href="/css/style.css?v=<%= Date.now() %>">
+    <script src="/js/theme.js"></script>
+    <script src="/js/i18n.js?v=<%= Date.now() %>"></script>
+</head>
+<body>
+    <div class="layout-wrapper">
+        <div class="app-shell animate-fade-in">
+            <%- include('sidebar', { activePage: 'privacy', user: typeof user !== 'undefined' ? user : null }) %>
+
+            <main class="workspace">
+
+                <header class="topbar">
+                    <div class="topbar-left">
+                        <button id="topbar-sidebar-toggle" class="action-icon-btn" title="Buka / Tutup Sidebar">
+                            <i class="ph ph-list"></i>
+                        </button>
+                        <div class="topbar-brand-title">
+                            <span data-i18n="nav.privacy">Kebijakan Privasi</span>
+                        </div>
+                    </div>
+
+                    <div class="topbar-right">
+                        <div class="topbar-actions">
+                            <button id="topbar-lang-btn" class="action-icon-btn lang-pill-btn"  title="Ganti Bahasa (ID / EN)">
+                                <i class="ph ph-translate"></i>
+                                <span id="topbar-lang-badge" style="font-size: 11px; font-weight: 800; margin-left: 2px;">ID</span>
+                            </button>
+                            <button id="theme-toggle" class="action-icon-btn" title="Toggle Tema">
+                                <i class="ph ph-moon"></i>
+                            </button>
+                            <a href="https://discord.com" target="_blank" class="action-icon-btn" title="Discord">
+                                <i class="ph ph-discord-logo"></i>
+                            </a>
+                            <% if (typeof user !== 'undefined' && user) { %>
+                                <a href="/profile" class="user-avatar-btn" title="Profil Anda">
+                                    <img src="<%= user.avatarUrl || 'https://api.dicebear.com/7.x/bottts/svg?seed=' + user.username %>" alt="User Avatar">
+                                </a>
+                            <% } else { %>
+                                <a href="/login" class="btn btn-primary" style="height: 36px; padding: 0 14px; font-size: 13px;">
+                                    <i class="ph ph-sign-in"></i> Login
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </header>
+
+                <section class="page-greeting" style="padding: 24px 32px; width: 100%; box-sizing: border-box;">
+                    <div class="greeting-text">
+                        <h1>Privacy Policy (Kebijakan Privasi)</h1>
+                        <p>Penjelasan lengkap bagaimana Nero Bot mengumpulkan, mengelola, dan melindungi data privasi Anda.</p>
+                    </div>
+                </section>
+
+                <div class="legal-container">
+
+                    <div class="compact-metric-card" style="padding: 24px; line-height: 1.65; color: var(--text);">
+                        <p style="font-size: 14.5px; margin: 0; color: var(--text);">
+                            Privasi Anda sangat penting bagi kami. Kebijakan Privasi ini menjelaskan bagaimana <strong>Nero Bot</strong> (&quot;kami&quot;) mengumpulkan, menggunakan, dan melindungi informasi Anda saat menggunakan bot Discord dan dashboard resmi kami.
+                        </p>
+                    </div>
+
+                    <div class="compact-metric-card" style="padding: 24px; display: flex; flex-direction: column; gap: 12px;">
+                        <div class="legal-card-header">
+                            <div class="legal-icon-box legal-icon-blue">
+                                <i class="ph ph-database"></i>
+                            </div>
+                            <h2>1. Informasi yang Kami Kumpulkan</h2>
+                        </div>
+                        <p style="font-size: 14px; color: var(--text-muted); margin: 0;">
+                            Untuk menyediakan fungsi layanan, bot mengumpulkan dan memproses data yang disediakan secara resmi oleh Discord API:
+                        </p>
+                        <ul style="padding-left: 20px; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text);">
+                            <li><strong>Informasi Pengguna:</strong> Discord User ID, username, dan avatar untuk personalisasi respons, sistem profil, dan pembatasan command.</li>
+                            <li><strong>Informasi Server:</strong> Guild ID dan Channel ID untuk menyimpan konfigurasi khusus server (seperti channel welcome, prefix, role akses).</li>
+                            <li><strong>Konten Pesan:</strong> Bot hanya memproses pesan yang diawali dengan prefix resmi atau slash commands. Bot <em>tidak pernah</em> merekam percakapan pribadi secara terus-menerus.</li>
+                        </ul>
+                    </div>
+
+                    <div class="compact-metric-card" style="padding: 24px; display: flex; flex-direction: column; gap: 12px;">
+                        <div class="legal-card-header">
+                            <div class="legal-icon-box legal-icon-green">
+                                <i class="ph ph-cpu"></i>
+                            </div>
+                            <h2>2. Bagaimana Kami Menggunakan Informasi</h2>
+                        </div>
+                        <p style="font-size: 14px; color: var(--text-muted); margin: 0;">
+                            Data yang dikumpulkan hanya digunakan untuk tujuan operasional bot:
+                        </p>
+                        <ul style="padding-left: 20px; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text);">
+                            <li>Mengeksekusi fitur dan perintah yang diminta oleh anggota server.</li>
+                            <li>Mengoperasikan fitur interaktif seperti Voice Channel Manager, kartu welcome dinamis, dan sistem bot.</li>
+                            <li>Mencegah penyalahgunaan (abuse), spamming, dan eksploitasi celah keamanan.</li>
+                        </ul>
+                    </div>
+
+                    <div class="compact-metric-card" style="padding: 24px; display: flex; flex-direction: column; gap: 12px;">
+                        <div class="legal-card-header">
+                            <div class="legal-icon-box legal-icon-yellow">
+                                <i class="ph ph-trash"></i>
+                            </div>
+                            <h2>3. Retensi & Penghapusan Data</h2>
+                        </div>
+                        <p style="font-size: 14px; line-height: 1.65; color: var(--text); margin: 0;">
+                            Kami tidak menyimpan data lebih lama dari yang diperlukan. Anda dapat meminta penghapusan data server Anda kapan saja dengan mengeluarkan bot dari server atau menghubungi developer. Data konfigurasi yang tidak aktif akan dibersihkan secara berkala.
+                        </p>
+                    </div>
+
+                    <div class="compact-metric-card" style="padding: 24px; display: flex; flex-direction: column; gap: 12px;">
+                        <div class="legal-card-header">
+                            <div class="legal-icon-box legal-icon-purple">
+                                <i class="ph ph-lock-key"></i>
+                            </div>
+                            <h2>4. Pembagian & Keamanan Data</h2>
+                        </div>
+                        <p style="font-size: 14px; line-height: 1.65; color: var(--text); margin: 0;">
+                            Kami tidak pernah menjual, menyewakan, atau memberikan data pribadi pengguna kepada pihak ketiga manapun. Data hanya dapat diakses oleh sistem bot untuk menjalankan fungsinya serta developer resmi untuk tujuan perbaikan bug.
+                        </p>
+                    </div>
+
+                    <div class="compact-metric-card" style="padding: 22px 26px; background: var(--bg-subtle); border-left: 4px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+                        <div>
+                            <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 3px; color: var(--text);">Punya pertanyaan terkait Kebijakan Privasi?</div>
+                            <div style="font-size: 13px; color: var(--text-muted);">Hubungi developer resmi di Discord: <strong>@didincode</strong></div>
+                        </div>
+                        <a href="https://discord.com" target="_blank" class="btn btn-secondary" style="height: 38px; font-size: 13px;">
+                            <i class="ph ph-chat-circle"></i> Hubungi Kami
+                        </a>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

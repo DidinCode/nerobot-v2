@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nero Bot - Server Discord Anda</title>
+    <link rel="icon" type="image/png" href="/img/nero.png">
+    <link rel="stylesheet" href="/css/style.css?v=<%= Date.now() %>">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="/js/theme.js"></script>
+    <script src="/js/i18n.js?v=<%= Date.now() %>"></script>
+</head>
+
+<body>
+    <div class="layout-wrapper">
+        <div class="app-shell animate-fade-in">
+            <%- include('sidebar', { activePage: 'servers' }) %>
+
+                <main class="workspace" id="workspace">
+
+                    <header class="topbar">
+                        <div class="topbar-left">
+                            <button id="topbar-sidebar-toggle" class="action-icon-btn" title="Buka / Tutup Sidebar">
+                                <i class="ph ph-list"></i>
+                            </button>
+                            <div class="topbar-brand-title">
+                                <span data-i18n="dash.servers_title">Server Discord Anda</span>
+                            </div>
+                        </div>
+
+                        <div class="topbar-right">
+                            <div class="search-bar">
+                                <i class="ph ph-magnifying-glass"></i>
+                                <input type="text" id="serverSearchInput"
+                                    data-i18n-placeholder="topbar.search_placeholder" placeholder="Cari server..." />
+                            </div>
+                            <div class="topbar-actions">
+                                <button id="topbar-lang-btn" class="action-icon-btn lang-pill-btn"
+                                    title="Ganti Bahasa (ID / EN)">
+                                    <i class="ph ph-translate"></i>
+                                    <span id="topbar-lang-badge"
+                                        style="font-size: 11px; font-weight: 800; margin-left: 2px;">ID</span>
+                                </button>
+                                <button id="theme-toggle" class="action-icon-btn" title="Toggle Tema">
+                                    <i class="ph ph-moon"></i>
+                                </button>
+                                <a href="<%= (typeof settings !== 'undefined' && settings.discordLink) ? settings.discordLink : 'https://discord.com' %>"
+                                    target="_blank" class="action-icon-btn" title="Discord Community">
+                                    <i class="ph ph-discord-logo"></i>
+                                </a>
+                                <a href="/profile" class="user-avatar-btn" title="Profil Anda">
+                                    <% if (user && (user.avatarUrl || user.avatar)) { %>
+                                        <img src="<%= user.avatarUrl || user.avatar %>" alt="User Avatar">
+                                        <% } else { %>
+                                            <i class="ph ph-user"></i>
+                                            <% } %>
+                                </a>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="bento-container" style="margin-top: 32px;">
+                        <div style="grid-column: span 12;" id="servers">
+                            <div class="servers-section">
+                                <div class="section-header-compact">
+                                    <div>
+                                        <h3 style="font-size: 18px; margin-bottom: 2px;" data-i18n="dash.servers_title">
+                                            Server Discord Anda</h3>
+                                        <p style="font-size: 12px; color: var(--text-muted);"
+                                            data-i18n="dash.servers_sub">Pilih server untuk mengonfigurasi welcome
+                                            message dan kustomisasi banner sambutan.</p>
+                                    </div>
+                                </div>
+
+                                <div class="servers-grid" id="serversGridContainer">
+                                    <% if (servers.length===0) { %>
+                                        <div class="compact-metric-card"
+                                            style="grid-column: 1 / -1; text-align: center; padding: 36px;">
+                                            <i class="ph ph-folder-notch-open"
+                                                style="font-size: 36px; color: var(--text-muted); margin-bottom: 10px;"></i>
+                                            <h4 style="font-size: 16px; margin-bottom: 4px;"
+                                                data-i18n="dash.servers_empty_title">Belum Ada Server Terdeteksi</h4>
+                                            <p style="font-size: 13px; color: var(--text-muted); max-width: 520px; margin: 0 auto;"
+                                                data-i18n="dash.servers_empty_desc">
+                                                Pastikan akun Discord Anda adalah pemilik server atau Anda telah
+                                                diberikan akses konfigurasi oleh admin bot.
+                                            </p>
+                                        </div>
+                                        <% } %>
+
+                                            <% servers.forEach(s=> { %>
+                                                <a href="/server/<%= s.guildId %>" class="server-bento-card"
+                                                    data-server-name="<%= (s.name || '').toLowerCase() %>"
+                                                    data-server-id="<%= s.guildId %>">
+                                                    <div class="server-card-top">
+                                                        <div class="server-card-icon">
+                                                            <% if (s.icon) { %>
+                                                                <img src="<%= s.icon %>" alt="Server Icon">
+                                                                <% } else { %>
+                                                                    <%= s.name.substring(0, 2).toUpperCase() %>
+                                                                        <% } %>
+                                                        </div>
+                                                        <div class="server-card-info">
+                                                            <div class="server-card-name" title="<%= s.name %>">
+                                                                <%= s.name %>
+                                                            </div>
+                                                            <div class="server-card-sub">ID: <%= s.guildId %>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="server-card-bottom">
+                                                        <span class="server-badge-online"
+                                                            data-i18n="topbar.online">Online</span>
+                                                        <span class="server-action-link">
+                                                            <span data-i18n="dash.servers_manage">Kelola Server</span>
+                                                            <i class="ph ph-arrow-right"></i>
+                                                        </span>
+                                                    </div>
+                                                </a>
+                                                <% }) %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+        </div>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('serverSearchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                const cards = document.querySelectorAll('.server-bento-card');
+                let count = 0;
+                cards.forEach(card => {
+                    const name = card.getAttribute('data-server-name') || '';
+                    const id = card.getAttribute('data-server-id') || '';
+                    if (!query || name.includes(query) || id.includes(query)) {
+                        card.style.display = '';
+                        count++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+                const badge = document.getElementById('serverCountBadge');
+                if (badge && query) {
+                    badge.textContent = count;
+                } else if (badge) {
+                    badge.textContent = cards.length;
+                }
+            });
+        }
+</script>
+</body>
+
+</html>
